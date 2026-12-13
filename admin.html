@@ -166,7 +166,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         <div class="row">
           <div class="field" style="flex:2 1 140px;margin-bottom:8px"><label>الاسم</label><input id="c-name" placeholder="مثال: محمود"></div>
           <div class="field" style="flex:1 1 120px;margin-bottom:8px"><label>الموبايل</label><input id="c-phone" type="tel" inputmode="numeric" placeholder="01…"></div>
-          <div class="field" style="flex:0 0 110px;margin-bottom:8px"><label>كود الدخول</label><input id="c-pin" type="tel" inputmode="numeric" placeholder="٤ أرقام" maxlength="8"></div>
+          <div class="field" style="flex:0 0 110px;margin-bottom:8px"><label>كود الدخول</label><input id="c-pin" type="tel" inputmode="numeric" placeholder="٦ أرقام على الأقل" maxlength="8"></div>
         </div>
         <button class="btn wide" id="c-add">أضف المندوب</button>
         <div class="hint" style="margin-top:8px">الكود ده هو اللي المندوب بيدخل بيه على تطبيق المندوب. قوله له بنفسك.</div>
@@ -442,6 +442,10 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         '<a class="btn ghost" href="tel:' + esc(showPhone(o.phone)) + '" style="text-align:center;text-decoration:none">اتصل</a>' +
         '<button class="btn ghost" data-del="' + esc(o.no) + '" style="color:#B4451F">حذف</button>' +
         "</div>" +
+        '<div class="ordrow"><span class="k">المندوب</span><span class="v"><select data-assign="' + esc(o.no) + '">' +
+        '<option value="">غير مسند</option>' +
+        (window.COURIERS || []).filter(function (c) { return c.active !== false; }).map(function (c) { return '<option' + (c.name === o.courier ? " selected" : "") + '>' + esc(c.name) + '</option>'; }).join("") +
+        '</select></span></div>' +
         '<details><summary>تغيير الحالة</summary><div style="margin-top:8px"><select data-status="' + esc(o.no) + '">' +
         STATUSES.map(function (s) { return "<option" + (s === o.status ? " selected" : "") + ">" + s + "</option>"; }).join("") +
         "</select></div></details>" +
@@ -712,7 +716,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
   $("#c-add").addEventListener("click", function () {
     var name = $("#c-name").value.trim(), phone = $("#c-phone").value.trim(), pin = $("#c-pin").value.trim();
     if (!name) { msg("اكتب اسم المندوب", "bad"); return; }
-    if (pin.length < 3) { msg("الكود لازم ٣ أرقام على الأقل", "bad"); return; }
+    if (pin.length < 6) { msg("كود المندوب لازم ٦ أرقام على الأقل", "bad"); return; }
     var b = this; b.disabled = true; b.textContent = "بيحفظ…";
     MounaAPI.saveCourier(TOKEN, { name: name, phone: phone, pin: pin })
       .then(function () { return MounaAPI.couriers(TOKEN); })
@@ -724,6 +728,17 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       })
       .catch(function () { b.disabled = false; b.textContent = "أضف المندوب"; msg("المندوب ماتحفظش — جرّب تاني", "bad"); });
   });
+  document.addEventListener("change", function (e) {
+    var s2 = e.target.closest("[data-assign]");
+    if (!s2) return;
+    var no = s2.dataset.assign, who = s2.value;
+    s2.disabled = true;
+    MounaAPI.assign(TOKEN, no, who).then(function () { return MounaAPI.orders(TOKEN); }).then(function (r) {
+      ORDERS = (r && r.orders) || []; renderOrders();
+      msg(who ? "اتسند لـ " + who : "اتشال الإسناد");
+    }).catch(function () { s2.disabled = false; msg("الإسناد ماتحفظش — جرّب تاني", "bad"); });
+  });
+
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-cact]");
     if (!b) return;
