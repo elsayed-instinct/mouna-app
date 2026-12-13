@@ -935,6 +935,7 @@ const AREAS = ["طنطا — أول", "طنطا — تانى", "طنطا — ت�
       ${topbar("تتبع أوردرك")}
       <div style="padding:4px 16px 20px">
         ${no ? "" : `<div class="field" style="margin-bottom:10px"><label>رقم الأوردر</label><input id="tno" placeholder="MN-…" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:10px"><label>آخر ٤ أرقام من موبايلك</label><input id="tp4" inputmode="numeric" maxlength="4" placeholder="٤ أرقام" autocomplete="off"></div>
         <button class="btn wide" data-act="track-go">اعرف حالة الأوردر</button><div style="height:14px"></div>`}
         <div id="trackbox">${no ? '<div class="hint">بجيب حالة الأوردر…</div>' : ""}</div>
       </div>`;
@@ -964,7 +965,12 @@ const AREAS = ["طنطا — أول", "طنطا — تانى", "طنطا — ت�
     const box = document.getElementById("trackbox");
     if (!box || !no) return;
     if (!window.MounaAPI) { box.innerHTML = '<div class="hint">الخلفية مش متظبطة.</div>'; return; }
-    window.MounaAPI.track(no).then((r) => { box.innerHTML = trackHTML(r); }).catch(() => {
+    var p4 = (lastOrder && lastOrder.phone) ? String(lastOrder.phone).replace(/[^0-9]/g, "").slice(-4) : "";
+    if (!p4) { var el4 = document.getElementById("tp4"); p4 = el4 ? String(digits(el4.value)).slice(-4) : ""; }
+    window.MounaAPI.track(no, p4).then((r) => {
+      if (r && r.error === "verify") { box.innerHTML = '<div class="card" style="padding:18px;text-align:center"><b>محتاج آخر ٤ أرقام من موبايلك</b><div class="hint" style="margin-top:6px">اكتبهم مع رقم الأوردر عشان نعرض الحالة.</div></div>'; return; }
+      box.innerHTML = trackHTML(r);
+    }).catch(() => {
       box.innerHTML = '<div class="hint">مش قادر أجيب الحالة دلوقتي — جرّب تاني.</div>';
     });
   }
@@ -1094,7 +1100,7 @@ const AREAS = ["طنطا — أول", "طنطا — تانى", "طنطا — ت�
     }
     if (act === "track-go") {
       const v = (document.getElementById("tno").value || "").trim();
-      if (v) location.hash = "#/track/" + encodeURIComponent(v);
+      if (v) { var p4v = document.getElementById("tp4"); if (p4v) sessionStorage.setItem("t_p4", String(digits(p4v.value)).slice(-4)); location.hash = "#/track/" + encodeURIComponent(v); }
       return;
     }
     if (act === "back") {
