@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجمعية هوم — تطبيق المندوب</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E5C43">
+<link rel="icon" href="algam3ya-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0E5C43;--green-deep:#0A3F2E;--gold:#C8A23C;--cream:#FBF7F0;--paper:#fff;--ink:#12211C;--ink2:#3D4B45;--muted:#8B978F;--line:#EDE6D9;--alert:#B4451F;--mint:#E8F3ED}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:30px}
+h1,h2,h3{font-family:'El Messiri',sans-serif;margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:9;background:var(--cream);border-bottom:1px solid var(--line);padding:12px 0}
+.hd{display:flex;align-items:center;gap:10px}
+.hd img{height:34px;width:auto;display:block}
+.hd .who{font-size:12px;color:var(--muted);font-weight:700;margin-top:2px}
+.spacer{flex:1}
+.btn{border:0;border-radius:14px;background:var(--green);color:#fff;font-weight:800;font-size:15px;padding:13px 16px;font-family:inherit;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--line)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5}
+.gate{max-width:340px;margin:14vh auto;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 30px rgba(18,33,28,.07)}
+.gate h1{font-size:22px;margin-bottom:6px}
+.gate p{color:var(--muted);font-size:13px;margin:0 0 14px}
+input{width:100%;font-family:inherit;font-size:17px;padding:13px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:center;letter-spacing:.3em}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 8px 20px rgba(18,33,28,.05)}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.card .no{font-family:'El Messiri',sans-serif;font-weight:700;color:var(--green);font-size:15px}
+.pill{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--mint);color:var(--green)}
+.pill.out{background:#F8EFD6;color:#8A6C10}
+.pill.done{background:#E6F4EA;color:#1E6B3A}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);margin:4px 0}
+.row b{color:var(--ink);font-weight:800}
+.items{font-size:12.5px;color:var(--ink2);background:#FCF9F3;border-radius:12px;padding:9px 11px;margin:8px 0}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .btn{flex:1;padding:12px 10px;font-size:14px}
+.acts .wa{background:#25D366;color:#fff}
+.pay{margin-top:10px;background:#FCF9F3;border:1.5px solid var(--line);border-radius:14px;padding:11px}
+.pay .lbl{font-size:12.5px;color:var(--ink2);font-weight:800;margin-bottom:7px}
+.pay input{letter-spacing:0;font-size:20px;font-weight:800;padding:11px}
+.pay .acts{margin-top:9px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:13.5px}
+.bad{background:#FBEAE4;color:var(--alert);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:10px 0}
+.ok{background:var(--mint);color:var(--green);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:10px 0}
+.foot{display:flex;gap:8px;margin:10px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <img src="algam3ya-logo-horizontal.svg" alt="الجمعية هوم">
+  <div class="spacer"></div>
+  <div style="text-align:end"><div style="font-weight:800;font-size:13px">تطبيق المندوب</div><div class="who" id="who"></div></div>
+</div></header>
+
+<div class="wrap">
+  <section id="gate" class="gate" hidden>
+    <h1>ادخل بالكود</h1>
+    <p>الكود بيجي من صاحب المتجر من لوحة الإدارة.</p>
+    <input id="pin" type="tel" inputmode="numeric" autocomplete="one-time-code" placeholder="••••" maxlength="8">
+    <div style="height:10px"></div>
+    <button class="btn wide" id="go">دخول</button>
+    <div id="gmsg"></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="foot">
+      <button class="btn ghost" id="reload">تحديث</button>
+      <button class="btn ghost" id="logout">خروج</button>
+      <div class="spacer"></div>
+      <div class="who" id="count" style="align-self:center;font-size:12px;color:var(--muted);font-weight:700"></div>
+    </div>
+    <div id="msg"></div>
+    <div id="list"></div>
+  </section>
+</div>
+
+<script src="config.js?v=3"></script>
+<script src="api.js?v=3"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var ar = function (n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); };
+  var en = function (s) { return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (d) { return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d)); }); };
+  var money = function (n) { return ar(Math.round(Number(n) || 0)) + " ج.م"; };
+  var PIN = localStorage.getItem("mouna_courier") || "";
+  var WHO = localStorage.getItem("mouna_courier_name") || "";
+  var ORDERS = [];
+  var PENDING = "";
+
+  function msg(html, kind) { $("#msg").innerHTML = html ? '<div class="' + (kind || "ok") + '">' + html + "</div>" : ""; }
+
+  function pillClass(s) { return s === "وصل" ? "pill done" : (s === "خرج" ? "pill out" : "pill"); }
+
+  function card(o) {
+    var wa = "https://wa.me/" + String(o.phone || "").replace(/[^0-9]/g, "").replace(/^0/, "20");
+    var acts = [];
+    if (o.status === "جديد") acts.push('<button class="btn" data-go="مجهز" data-no="' + esc(o.no) + '">استلمت الأوردر</button>');
+    if (o.status === "مجهز") acts.push('<button class="btn" data-go="خرج" data-no="' + esc(o.no) + '">خرجت للتوصيل</button>');
+    if (o.status === "خرج") acts.push('<button class="btn" data-go="وصل" data-no="' + esc(o.no) + '">وصلت ✓</button>');
+    return '<div class="card">' +
+      '<div class="top"><span class="no">' + esc(o.no) + '</span><span class="' + pillClass(o.status) + '">' + esc(o.status) + '</span></div>' +
+      '<div class="row"><span>العميل</span><b>' + esc(o.name) + '</b></div>' +
+      '<div class="row"><span>العنوان</span><b>' + esc(o.addr) + (o.area ? " — " + esc(o.area) : "") + '</b></div>' +
+      '<div class="row"><span>المطلوب تحصيله</span><b>' + money(o.total) + '</b></div>' +
+      (o.short > 0 && o.status === "وصل" ? '<div class="bad" style="margin:6px 0 0">تحصيل ناقص: فاضل ' + money(o.short) + '</div>' : '') +
+      (o.itemsText ? '<div class="items">' + esc(o.itemsText) + '</div>' : '') +
+      (o.note ? '<div class="items">ملاحظات: ' + esc(o.note) + '</div>' : '') +
+      (acts.length ? '<div class="acts">' + acts.join("") + '</div>' : '') +
+      (PENDING === o.no ? '<div class="pay">' +
+        '<div class="lbl">المبلغ اللي حصّلته من العميل</div>' +
+        '<input id="payamt" type="text" inputmode="numeric" autocomplete="off" value="' + ar(Math.round(Number(o.total) || 0)) + '">' +
+        '<div class="acts"><button class="btn" data-payfull="' + esc(o.no) + '">تم التحصيل كامل</button>' +
+        '<button class="btn ghost" data-payok="' + esc(o.no) + '">تأكيد المبلغ</button></div>' +
+        '<div style="text-align:center;margin-top:6px"><button class="btn ghost" style="border:0;background:transparent;color:var(--muted);font-size:12.5px;padding:4px" data-paycancel="1">إلغاء</button></div>' +
+      '</div>' : '') +
+      '<div class="acts"><a class="btn wa" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب للعميل</a>' +
+      '<a class="btn ghost" href="tel:' + esc(o.phone) + '">اتصل</a></div>' +
+      '</div>';
+  }
+
+  function render() {
+    $("#count").textContent = ORDERS.length ? ar(ORDERS.length) + " أوردر" : "";
+    $("#list").innerHTML = ORDERS.length ? ORDERS.map(card).join("") : '<div class="empty">مفيش أوردرات ليك دلوقتي.<br>اسحب تحديث بعد شوية.</div>';
+  }
+
+  function load() {
+    if (!PIN) return showGate();
+    msg("");
+    MounaAPI.myOrders(PIN).then(function (r) {
+      if (!r || !r.ok) { localStorage.removeItem("mouna_courier"); PIN = ""; return showGate(); }
+      WHO = r.courier || WHO;
+      localStorage.setItem("mouna_courier_name", WHO);
+      $("#who").textContent = WHO;
+      ORDERS = r.orders || [];
+      $("#gate").hidden = true; $("#app").hidden = false;
+      render();
+    }).catch(function () { msg("مش قادر أجيب الأوردرات — جرّب تحديث", "bad"); });
+  }
+
+  function showGate() {
+    $("#app").hidden = true; $("#gate").hidden = false; $("#who").textContent = "";
+    setTimeout(function () { $("#pin").focus(); }, 150);
+  }
+
+  $("#go").addEventListener("click", function () {
+    var v = $("#pin").value.replace(/[^0-9]/g, "");
+    if (v.length < 3) { $("#gmsg").innerHTML = '<div class="bad">اكتب الكود</div>'; return; }
+    var b = this; b.disabled = true; b.textContent = "بيدخل…";
+    MounaAPI.myOrders(v).then(function (r) {
+      b.disabled = false; b.textContent = "دخول";
+      if (!r || !r.ok) { $("#gmsg").innerHTML = '<div class="bad">الكود غلط</div>'; return; }
+      PIN = v; localStorage.setItem("mouna_courier", v);
+      WHO = r.courier || ""; localStorage.setItem("mouna_courier_name", WHO);
+      $("#who").textContent = WHO; $("#pin").value = ""; $("#gmsg").innerHTML = "";
+      $("#gate").hidden = true; $("#app").hidden = false;
+      ORDERS = r.orders || []; render();
+    }).catch(function () { b.disabled = false; b.textContent = "دخول"; $("#gmsg").innerHTML = '<div class="bad">مشكلة شبكة</div>'; });
+  });
+  $("#pin").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#go").click(); });
+
+  $("#reload").addEventListener("click", load);
+  $("#logout").addEventListener("click", function () {
+    localStorage.removeItem("mouna_courier"); localStorage.removeItem("mouna_courier_name");
+    PIN = ""; ORDERS = []; showGate();
+  });
+
+  function doStatus(btn, no, st, collected) {
+    if (btn) btn.disabled = true;
+    MounaAPI.courierStatus(PIN, no, st, WHO, collected).then(function (r) {
+      if (btn) btn.disabled = false;
+      var o = ORDERS.filter(function (x) { return x.no === no; })[0];
+      if (r && r.ok) {
+        if (o) { o.status = r.status || st; o.collected = r.collected || 0; o.short = r.short || 0; }
+        render();
+        if (r.status === "تم التسليم") msg("تم التسليم ✓ " + no + " — الفلوس كاملة");
+        else if (r.short > 0) msg("تحصيل ناقص: فاضل " + money(r.short), "bad");
+        else msg("اتسجل: " + no + " → " + (r.status || st));
+      }
+      else msg("الحالة ماتسجلتش — جرّب تاني", "bad");
+    }).catch(function () { if (btn) btn.disabled = false; msg("الحالة ماتسجلتش — جرّب تاني", "bad"); });
+  }
+
+  document.addEventListener("click", function (e) {
+    var cancel = e.target.closest("[data-paycancel]");
+    if (cancel) { PENDING = ""; render(); return; }
+    var full = e.target.closest("[data-payfull]");
+    if (full) {
+      var of = ORDERS.filter(function (x) { return x.no === full.dataset.payfull; })[0];
+      PENDING = ""; doStatus(full, full.dataset.payfull, "وصل", of ? (Number(of.total) || 0) : 0); return;
+    }
+    var ok = e.target.closest("[data-payok]");
+    if (ok) {
+      var el = $("#payamt");
+      var amt = Number(String(en(el ? el.value : "")).replace(/[^0-9.]/g, "")) || 0;
+      PENDING = ""; doStatus(ok, ok.dataset.payok, "وصل", amt); return;
+    }
+    var b = e.target.closest("[data-go]");
+    if (!b) return;
+    if (b.dataset.go === "وصل") { PENDING = b.dataset.no; render(); return; }
+    doStatus(b, b.dataset.no, b.dataset.go, null);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
