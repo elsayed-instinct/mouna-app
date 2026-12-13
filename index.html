@@ -967,6 +967,7 @@ const AREAS = ["طنطا — أول", "طنطا — تانى", "طنطا — ت�
     if (!window.MounaAPI) { box.innerHTML = '<div class="hint">الخلفية مش متظبطة.</div>'; return; }
     var p4 = (lastOrder && lastOrder.phone) ? String(lastOrder.phone).replace(/[^0-9]/g, "").slice(-4) : "";
     if (!p4) { var el4 = document.getElementById("tp4"); p4 = el4 ? String(digits(el4.value)).slice(-4) : ""; }
+    if (!p4) { p4 = String(sessionStorage.getItem("t_p4") || ""); }
     window.MounaAPI.track(no, p4).then((r) => {
       if (r && r.error === "verify") { box.innerHTML = '<div class="card" style="padding:18px;text-align:center"><b>محتاج آخر ٤ أرقام من موبايلك</b><div class="hint" style="margin-top:6px">اكتبهم مع رقم الأوردر عشان نعرض الحالة.</div></div>'; return; }
       box.innerHTML = trackHTML(r);
