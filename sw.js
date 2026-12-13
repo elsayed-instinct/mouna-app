@@ -1,5 +1,5 @@
 /* الجمعية هوم — service worker */
-const CACHE = "algam3ya-v1";
+const CACHE = "algam3ya-v2";
 const ASSETS = ["./", "./index.html", "./admin.html", "./delivery.html", "./config.js", "./api.js", "./img.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
