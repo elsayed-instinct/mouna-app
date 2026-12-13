@@ -122,11 +122,14 @@ window.MounaAPI = (function () {
     saveCourier: function (token, c) {
       return post({ type: "courier", token: token, id: c.id || "", name: c.name || "", phone: c.phone || "", pin: c.pin || "", active: c.active === false ? "" : "1" }, 2000);
     },
-    track: function (no) {
-      return jsonp("order", { no: no }, 10000);
+    track: function (no, p4) {
+      return jsonp("order", { no: no, p4: p4 || "" }, 10000);
     },
     myOrders: function (pin) {
       return jsonp("my_orders", { pin: pin }, 12000);
+    },
+    assign: function (token, no, courier) {
+      return post({ type: "assign", token: token, no: no, courier: courier || "" }, 2000);
     },
     courierStatus: function (pin, no, status, courier, collected) {
       var d = { type: "status", pin: pin, no: no, status: status };
