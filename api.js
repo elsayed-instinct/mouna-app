@@ -92,6 +92,9 @@ window.MounaAPI = (function () {
     orders: function (token) { return jsonp("orders", { token: token }); },
     waitForOrder: waitForOrder,
     submitOrder: function (order) { return post(Object.assign({ type: "order" }, order)); },
+    setPrices: function (token, prices) {
+      return post({ type: "setprices", token: token, prices: JSON.stringify(prices || []) }, 3000);
+    },
     saveProducts: function (token, products) {
       return post({ type: "products", token: token, products: JSON.stringify(products) }, 3500);
     },
