@@ -8,7 +8,7 @@ window.MOUNA_CONFIG = {
     nameEn: "Algam3ya Home",
     domain: "algam3yahome.com",
     tagline: "بقالة البيت على بابك",
-    city: "طنطا",
+    city: "المحلة الكبرى",
     promise: "التوصيل في ٤٥ دقيقة",
     // رقم المتجر — سايبه فاضي لحد ما يبقى في رقم منفصل للمتجر (الأزرار بتختفي لوحده)
     whatsapp: "",
