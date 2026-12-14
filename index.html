@@ -5,7 +5,7 @@
 <title>الجمعية هوم — بقالة البيت على بابك</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E5C43">
-<meta name="description" content="الجمعية هوم Algam3ya Home — بقالة البيت على بابك. توصيل في ٤٥ دقيقة ودفع عند الاستلام.">
+<meta name="description" content="الجمعية هوم Algam3ya Home — بقالة البيت على بابك. توصيل لحد باب البيت في المحلة الكبرى ودفع عند الاستلام.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="algam3ya-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -294,7 +294,7 @@ const BRAND = Object.assign({
   sub: "هوم",
   tagline: "بقالة البيت على بابك",
   city: "المحلة الكبرى",
-  promise: "التوصيل في ٤٥ دقيقة",
+  promise: "توصيل لحد باب البيت في المحلة الكبرى",
   phone: "",
   whatsapp: "",
   freeDeliveryOver: 300,
@@ -504,8 +504,8 @@ const HERO = [
   }
 ];
 
-const SLOTS = ["خلال ٤٥ دقيقة", "النهاردة ٦ – ٩ م", "بكرة ١٠ ص – ١ م", "بكرة ٦ – ٩ م"];
-const AREAS = ["المحلة الكبرى", "طنطا — أول", "طنطا — تانى", "طنطا — تالت", "سمنود"];
+const SLOTS = ["أسرع وقت ممكن", "النهاردة ٦ – ٩ م", "بكرة ١٠ ص – ١ م", "بكرة ٦ – ٩ م"];
+const AREAS = ["المحلة الكبرى", "سمنود"];
 
 </script>
 <script src="img.js"></script>
@@ -687,7 +687,7 @@ const AREAS = ["المحلة الكبرى", "طنطا — أول", "طنطا —
       <div class="sec-head"><div><h2>الأكثر طلبًا</h2></div><a href="#/categories">شوف الكل</a></div>
       <div class="grid">${top.map(card).join("")}</div>
       <div class="feats">
-        <div class="feat"><div class="ic">${ICON.truck}</div><b>${BRAND.promise}</b><small>توصيل لبيتك</small></div>
+        <div class="feat"><div class="ic">${ICON.truck}</div><b>توصيل لحد باب البيت</b><small>في المحلة الكبرى</small></div>
         <div class="feat"><div class="ic">${ICON.cash}</div><b>دفع عند الاستلام</b><small>اتفرج قبل ما تدفع</small></div>
         <div class="feat"><div class="ic">${ICON.shield}</div><b>استرجاع مجاني</b><small>لو مش عاجبك</small></div>
       </div>
@@ -700,7 +700,7 @@ const AREAS = ["المحلة الكبرى", "طنطا — أول", "طنطا —
       <header class="app-header">
         <div class="hd-row">
           <a class="brand" href="#/">${LOGO}</a>
-          <div class="hd-loc">${ICON.pin} ${BRAND.city} · ${BRAND.promise}</div>
+          <div class="hd-loc">${ICON.pin} ${BRAND.promise}</div>
           <a class="hd-cart" href="#/cart">${ICON.bag}<span class="hd-badge" data-badge style="display:${count() ? "grid" : "none"}">${ar(count())}</span></a>
         </div>
         <div class="search">${ICON.search}<input id="q" type="search" placeholder="دوّر على منتج أو قسم…" autocomplete="off"></div>
@@ -788,7 +788,7 @@ const AREAS = ["المحلة الكبرى", "طنطا — أول", "طنطا —
         <ul class="desc">${p.desc.map((d) => `<li>${d}</li>`).join("")}</ul>
         <div class="block-title">التوصيل</div>
         <ul class="desc">
-          <li>${BRAND.promise} — ${BRAND.city}.</li>
+          <li>${BRAND.promise}.</li>
           <li>توصيل مجاني للأوردرات من ${ar(BRAND.freeDeliveryOver)} ج.م وطالع.</li>
           <li>الدفع عند الاستلام، وتقدر تتفرج على المنتج قبل ما تدفع.</li>
         </ul>
