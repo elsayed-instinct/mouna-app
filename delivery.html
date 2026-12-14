@@ -104,7 +104,9 @@ input{width:100%;font-family:inherit;font-size:17px;padding:13px 12px;border:1.5
     if (o.status === "مجهز") acts.push('<button class="btn" data-go="خرج" data-no="' + esc(o.no) + '">خرجت للتوصيل</button>');
     if (o.status === "خرج") acts.push('<button class="btn" data-go="وصل" data-no="' + esc(o.no) + '">وصلت ✓</button>');
     return '<div class="card">' +
-      '<div class="top"><span class="no">' + esc(o.no) + '</span><span class="' + pillClass(o.status) + '">' + esc(o.status) + '</span></div>' +
+      '<div class="top"><span class="no">' + esc(o.no) + '</span>' +
+      (String(o.demo || "") === "نعم" ? '<span class="pill out" style="margin-inline-start:auto;margin-inline-end:6px">تجريبي</span>' : '') +
+      '<span class="' + pillClass(o.status) + '">' + esc(o.status) + '</span></div>' +
       '<div class="row"><span>العميل</span><b>' + esc(o.name) + '</b></div>' +
       '<div class="row"><span>العنوان</span><b>' + esc(o.addr) + (o.area ? " — " + esc(o.area) : "") + '</b></div>' +
       '<div class="row"><span>المطلوب تحصيله</span><b>' + money(o.total) + '</b></div>' +
