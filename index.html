@@ -255,6 +255,9 @@ h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.2px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- misc ---------- */
+.me-links{padding:6px 16px 30px}
+.me-link{display:block;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none}
+.me-link:active{background:var(--mint)}
 .credit{text-align:center;font-size:10.5px;color:#B6BDB7;font-weight:600;padding:26px 16px 6px}
 .srch-head{padding:0 16px;margin:14px 0 10px;font-size:13px;color:var(--muted);font-weight:600}
 @media (max-width:359px){
@@ -288,7 +291,7 @@ const BRAND = Object.assign({
   name: "الجمعية",
   sub: "هوم",
   tagline: "بقالة البيت على بابك",
-  city: "طنطا",
+  city: "المحلة الكبرى",
   promise: "التوصيل في ٤٥ دقيقة",
   phone: "",
   whatsapp: "",
@@ -500,7 +503,7 @@ const HERO = [
 ];
 
 const SLOTS = ["خلال ٤٥ دقيقة", "النهاردة ٦ – ٩ م", "بكرة ١٠ ص – ١ م", "بكرة ٦ – ٩ م"];
-const AREAS = ["طنطا — أول", "طنطا — تانى", "طنطا — تالت", "المحلة الكبرى", "سمنود"];
+const AREAS = ["المحلة الكبرى", "طنطا — أول", "طنطا — تانى", "طنطا — تالت", "سمنود"];
 
 </script>
 <script src="img.js"></script>
@@ -686,7 +689,8 @@ const AREAS = ["طنطا — أول", "طنطا — تانى", "طنطا — ت�
         <div class="feat"><div class="ic">${ICON.cash}</div><b>دفع عند الاستلام</b><small>اتفرج قبل ما تدفع</small></div>
         <div class="feat"><div class="ic">${ICON.shield}</div><b>استرجاع مجاني</b><small>لو مش عاجبك</small></div>
       </div>
-      <p class="credit">أسعار شاملة · دفع عند الاستلام · لو فيه أي مشكلة في الطلب بنستبدله</p>`;
+      <p class="credit">أسعار شاملة · دفع عند الاستلام · لو فيه أي مشكلة في الطلب بنستبدله</p>
+      <p class="credit" style="padding-top:2px"><a href="privacy.html" style="color:inherit;text-decoration:underline">سياسة الخصوصية</a> · <a href="support.html" style="color:inherit;text-decoration:underline">الدعم والمساعدة</a></p>`;
   }
 
   function viewHome() {
@@ -979,10 +983,15 @@ const AREAS = ["طنطا — أول", "طنطا — تانى", "طنطا — ت�
   function viewMe() {
     return `
       ${topbar("حسابي")}
-      <div class="empty" style="padding-top:40px">
+      <div class="empty" style="padding:30px 30px 6px">
         <div class="ic">${ICON.user}</div>
         <h2>مرحبًا 👋</h2>
         <p>تسجيل الدخول والعنوان المحفوظ وطلباتي هتكون هنا في النسخة الكاملة.</p>
+      </div>
+      <div class="me-links">
+        <a class="me-link" href="#/track">تتبع أوردر</a>
+        <a class="me-link" href="support.html">الدعم والمساعدة</a>
+        <a class="me-link" href="privacy.html">سياسة الخصوصية</a>
       </div>`;
   }
 
