@@ -428,6 +428,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         '<div class="card" data-no="' + esc(o.no) + '">' +
         '<div class="phead"><div style="flex:1"><h3>' + esc(o.no) + "</h3>" +
         '<div class="hint">' + esc(String(o.at).slice(0, 16)) + "</div></div>" +
+        (String(o.demo || "") === "نعم" ? '<span class="chip" style="background:#F8EFD6;color:#7A5F0E;margin-inline-end:6px">تجريبي</span>' : "") +
         '<span class="chip ' + statusClass(o.status) + '">' + esc(o.status) + "</span></div>" +
         '<div class="ordrow"><span class="k">العميل</span><span class="v">' + esc(o.name) + " — " + esc(showPhone(o.phone)) + "</span></div>" +
         '<div class="ordrow"><span class="k">العنوان</span><span class="v">' + esc(o.addr) + " — " + esc(o.area) + "</span></div>" +
