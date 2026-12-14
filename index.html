@@ -278,9 +278,11 @@ h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.2px}
 @keyframes mounaUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #app>header,#app>div,#app>section{animation:mounaUp .3s cubic-bezier(.22,.8,.3,1) both}
 @media (prefers-reduced-motion:reduce){#app>header,#app>div,#app>section{animation:none}}
+.demo-bar{position:sticky;top:0;z-index:60;background:#8A6C10;color:#fff;text-align:center;font-size:12px;font-weight:800;line-height:1.5;padding:8px 14px}
 </style>
 </head>
 <body>
+<div id="demo-bar" class="demo-bar" style="display:none">نسخة تجريبية — الأسعار والمخزون للعرض بس، والأوردر مش هيتنفّذ</div>
 <div id="app"></div>
 <nav id="tabbar" class="tabbar"></nav>
 <div id="toast" class="toast"></div>
@@ -289,6 +291,7 @@ h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.2px}
 <script>
 // الجمعية هوم — بيانات النموذج (كل حاجة تتغير من هنا)
 const CFG = window.MOUNA_CONFIG || {};
+const DEMO = !!CFG.demoMode;
 const BRAND = Object.assign({
   name: "الجمعية",
   sub: "هوم",
@@ -1165,7 +1168,8 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         items: JSON.stringify(lines),
         subtotal: subtotal(),
         delivery: fee(),
-        total: subtotal() + fee()
+        total: subtotal() + fee(),
+        demo: DEMO ? "1" : ""
       };
       const finish = (confirmed) => {
         lastOrder = {
@@ -1223,6 +1227,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
 
   window.addEventListener("hashchange", render);
   render();
+  if (DEMO) { var _db = document.getElementById("demo-bar"); if (_db) _db.style.display = "block"; }
 })();
 
 </script>
