@@ -93,6 +93,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
     <div class="tabs">
       <button class="tab on" data-sec="orders">الأوردرات <span id="ocount"></span></button>
       <button class="tab" data-sec="products">المنتجات</button>
+      <button class="tab" data-sec="prices">الأسعار</button>
       <button class="tab" data-sec="stock">المخزون</button>
       <button class="tab" data-sec="supply">التوريد</button>
       <button class="tab" data-sec="couriers">المناديب</button>
@@ -132,6 +133,27 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       <div class="sticky">
         <button class="btn" id="save" style="flex:1">حفظ التغييرات</button>
       </div>
+    </section>
+
+    <section id="sec-prices" hidden>
+      <div class="card">
+        <h3 style="margin-bottom:6px">تعديل أسعار بالجملة</h3>
+        <p class="hint" style="margin:0 0 10px">الصق الأسعار سطر سطر بالشكل: <b>اسم المنتج | السعر</b>. ينفع كمان ترفع ملف CSV بنفس الشكل. الأسماء بتتطابق مع المنتجات اللي في المتجر، واللي مش هيتطابق بيظهرلك قبل الحفظ.</p>
+        <a class="btn ghost sm" href="prices-template.csv" download style="display:inline-block;text-decoration:none;margin-bottom:12px">نزّل ملف CSV فاضي بالمنتجات</a>
+        <div class="field" style="margin-bottom:10px">
+          <label for="bulk-text">الأسعار</label>
+          <textarea id="bulk-text" rows="8" style="width:100%;font-family:inherit;font-size:16px;line-height:1.6;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)" placeholder="عسل نحل بلدي | 180&#10;زيت دوار الشمس | 149"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label for="bulk-file">أو ارفع CSV</label>
+          <input id="bulk-file" type="file" accept=".csv,text/csv,text/plain" style="font-size:16px;padding:8px">
+        </div>
+        <div class="row" style="gap:8px">
+          <button class="btn" id="bulk-check" style="flex:1 1 140px">راجع الأسماء</button>
+          <button class="btn ghost" id="bulk-save" style="flex:1 1 140px" disabled>احفظ الأسعار</button>
+        </div>
+      </div>
+      <div id="bulk-preview"></div>
     </section>
 
     <section id="sec-stock" hidden>
@@ -487,6 +509,130 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
   $("#reload-orders").addEventListener("click", loadOrders);
   $("#only-new").addEventListener("change", renderOrders);
 
+  /* ---------- الأسعار بالجملة ---------- */
+  var BULK = null;
+  function normAr(v) {
+    return String(v == null ? "" : v)
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[^0-9a-zA-Z\u0621-\u064A]+/g, " ")
+      .trim().toLowerCase();
+  }
+  function numFrom(v) {
+    var t = String(v == null ? "" : v)
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[^0-9.]/g, "");
+    if (!t) return NaN;
+    var n = Number(t);
+    return isFinite(n) ? n : NaN;
+  }
+  function parseBulk(text) {
+    var lines = String(text || "").split(/\r?\n/), out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i].trim();
+      if (!raw) continue;
+      if (/^(اسم|الاسم|name|product)/i.test(raw) && /(سعر|price)/i.test(raw)) continue; // header row
+      var name = "", price = NaN;
+      if (raw.indexOf("|") >= 0) {
+        var pp = raw.split("|");
+        name = pp[0]; price = numFrom(pp[1]);
+      } else if (raw.indexOf(";") >= 0) {
+        var ps = raw.split(";");
+        name = ps[0]; price = numFrom(ps[1]);
+      } else if (raw.indexOf(",") >= 0) {
+        var pc = raw.split(",");
+        name = pc[0]; price = numFrom(pc.slice(1).join(""));
+      } else {
+        var m = raw.match(/^(.*?)[\s\t]+([0-9٠-٩][0-9٠-٩.,]*)\s*$/);
+        if (m) { name = m[1]; price = numFrom(m[2]); }
+        else { name = raw; }
+      }
+      out.push({ raw: raw, name: String(name).trim(), price: price });
+    }
+    return out;
+  }
+  function reviewBulk() {
+    var rows = parseBulk($("#bulk-text").value);
+    if (!rows.length) { $("#bulk-preview").innerHTML = '<div class="bad">مفيش سطور.</div>'; $("#bulk-save").disabled = true; return; }
+    var byName = {};
+    PRODUCTS.forEach(function (p, i) { byName[normAr(p.name)] = i; });
+    var matched = [], missing = [];
+    rows.forEach(function (r) {
+      var key = normAr(r.name), idx = byName[key];
+      if (idx === undefined) {
+        var near = "";
+        PRODUCTS.forEach(function (p) {
+          var pn = normAr(p.name);
+          if (!near && key && (pn.indexOf(key) >= 0 || key.indexOf(pn) >= 0)) near = p.name;
+        });
+        missing.push({ name: r.name, raw: r.raw, reason: isNaN(r.price) ? "السعر مش مقروء" : "الاسم مش موجود", near: near });
+        return;
+      }
+      if (isNaN(r.price) || r.price < 0) { missing.push({ name: r.name, raw: r.raw, reason: "السعر مش مقروء", near: "" }); return; }
+      matched.push({ idx: idx, id: PRODUCTS[idx].id, name: PRODUCTS[idx].name, old: PRODUCTS[idx].price, price: r.price });
+    });
+    BULK = { matched: matched, missing: missing };
+    renderBulk();
+  }
+  function renderBulk() {
+    if (!BULK) return;
+    var h = "";
+    if (BULK.matched.length) {
+      h += '<div class="card"><h3 style="margin-bottom:8px">هيتحدّث (' + ar(BULK.matched.length) + ')</h3>';
+      h += BULK.matched.map(function (m) {
+        return '<div class="ordrow"><span class="k">' + esc(m.name) + '</span><span class="v">' +
+          (Number(m.old) === Number(m.price) ? ar(m.price) : '<s style="opacity:.6">' + ar(m.old) + "</s> ← <b>" + ar(m.price) + "</b>") +
+          " ج.م</span></div>";
+      }).join("");
+      h += "</div>";
+    }
+    if (BULK.missing.length) {
+      h += '<div class="card"><h3 style="margin-bottom:8px;color:#B3261E">مش هيتحدّث (' + ar(BULK.missing.length) + ')</h3>';
+      h += BULK.missing.map(function (m) {
+        return '<div class="ordrow"><span class="k">' + esc(m.name || m.raw) + '</span><span class="v" style="color:#B3261E">' +
+          esc(m.reason) + (m.near ? " — قريب من: " + esc(m.near) : "") + "</span></div>";
+      }).join("");
+      h += "</div>";
+    }
+    if (!BULK.matched.length) h += '<div class="bad">مفيش ولا اسم اتطابق. صحّح الأسماء وجرّب تاني.</div>';
+    $("#bulk-preview").innerHTML = h;
+    $("#bulk-save").disabled = !BULK.matched.length;
+    $("#bulk-save").textContent = BULK.matched.length ? "احفظ " + ar(BULK.matched.length) + " سعر" : "احفظ الأسعار";
+  }
+  function saveBulk() {
+    if (!BULK || !BULK.matched.length) return;
+    var payload = BULK.matched.map(function (m) { return { id: m.id, price: m.price }; });
+    var btn = $("#bulk-save");
+    if (!(window.MounaAPI && MounaAPI.configured())) { msg('<div class="bad">مفيش اتصال بالسيرفر.</div>'); return; }
+    btn.disabled = true; btn.textContent = "بيتحفظ…";
+    MounaAPI.setPrices(TOKEN, payload)
+      .then(function () { return MounaAPI.products(); })
+      .then(function (r) {
+        PRODUCTS = (r && r.products) || PRODUCTS;
+        var n = BULK.matched.length;
+        BULK = null;
+        $("#bulk-text").value = "";
+        $("#bulk-preview").innerHTML = "";
+        msg("اتحفظ " + ar(n) + " سعر ✓ — المتجر شايف " + ar(PRODUCTS.length) + " منتج.");
+        btn.textContent = "احفظ الأسعار"; btn.disabled = true;
+      })
+      .catch(function () {
+        msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>');
+        btn.disabled = false;
+      });
+  }
+  $("#bulk-check").addEventListener("click", reviewBulk);
+  $("#bulk-save").addEventListener("click", saveBulk);
+  $("#bulk-file").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { $("#bulk-text").value = String(rd.result || "").replace(/^\uFEFF/, ""); reviewBulk(); };
+    rd.readAsText(f, "utf-8");
+  });
+
   /* ---------- sections ---------- */
   document.querySelectorAll(".tab[data-sec]").forEach(function (t) {
     t.addEventListener("click", function () {
@@ -494,6 +640,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       var sec = t.dataset.sec;
       $("#sec-orders").hidden = sec !== "orders";
       $("#sec-products").hidden = sec !== "products";
+      $("#sec-prices").hidden = sec !== "prices";
       $("#sec-stock").hidden = sec !== "stock";
       $("#sec-couriers").hidden = sec !== "couriers";
       $("#sec-supply").hidden = sec !== "supply";
@@ -501,6 +648,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       else if (sec === "stock") loadStock();
       else if (sec === "couriers") loadCouriers();
       else if (sec === "supply") loadSupply();
+      else if (sec === "prices") { if (!PRODUCTS.length) loadProducts(); }
       else loadProducts();
     });
   });
