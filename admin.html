@@ -207,8 +207,15 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         <p class="hint" style="margin:0">كل بنر: صورة + عنوان + وجهة. «المكان» = أول شاشة، أو جوه قسم معيّن. لو مفيش ولا بنر في أول شاشة، المتجر بيعرض المنتجات اللي عليها خصم تلقائي.</p>
       </div>
       <div id="bn-list"></div>
-      <button class="btn ghost wide" id="bn-add" style="margin-bottom:12px">+ ضيف بنر</button>
-      <div class="sticky"><button class="btn" id="bn-save" style="flex:1">حفظ البنرات</button></div>
+      <button class="btn ghost wide" id="bn-add" style="margin-bottom:14px">+ ضيف بنر</button>
+
+      <div class="card">
+        <h3 style="margin-bottom:6px">المجموعات والبراندات</h3>
+        <p class="hint" style="margin:0">مجموعة = اسم + صورة + منتجات مختارة. بتظهر كشريط «براندات» في الرئيسية، وتقدر تختارها كوجهة لأي بنر (زي «كل منتجات البروتين»).</p>
+      </div>
+      <div id="gr-list"></div>
+      <button class="btn ghost wide" id="gr-add" style="margin-bottom:12px">+ ضيف مجموعة</button>
+      <div class="sticky"><button class="btn" id="gr-save" style="flex:1">حفظ المجموعات</button></div>
     </section>
 
     <section id="sec-stock" hidden>
@@ -369,6 +376,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         "</div>" +
         '<div class="field"><label>الصورة (اسم من المكتبة أو رابط)</label><input data-f="img" list="imglist" value="' + esc(p.img || "") + '"></div>' +
         '<div class="field"><label>شارة</label><input data-f="tag" value="' + esc(p.tag || "") + '"></div>' +
+        '<div class="field"><label>عرض الكمية (شارة على الكارت)</label><input data-f="offer" value="' + esc(p.offer || "") + '" placeholder="مثال: ٢+١ أو ٣ بسعر ٢"></div>' +
         '<div class="field"><label>الوصف (سطر لكل نقطة)</label><textarea data-f="desc">' + esc((p.desc || []).join("\n")) + "</textarea></div>" +
         "</details></div>"
       );
@@ -390,6 +398,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         was: Number(g("was").value) || 0,
         bogo: !!base.bogo,
         tag: g("tag").value.trim(),
+        offer: (g("offer") || { value: "" }).value.trim(),
         rating: base.rating || 4.6,
         reviews: base.reviews || 0,
         desc: g("desc").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean),
@@ -871,7 +880,10 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
     if (!MounaAPI.configured()) { renderBanners(); return; }
     MounaAPI.settings().then(function (r) {
       if (r) { BBANNERS = Array.isArray(r.banners) ? r.banners : []; BGROUPS = Array.isArray(r.groups) ? r.groups : []; }
+      BGROUPS2 = BGROUPS.slice();
       renderBanners();
+      if (!(PRODUCTS || []).length) { MounaAPI.products().then(function (pr) { PRODUCTS = (pr && pr.products) || []; renderGroups(); }).catch(function () { renderGroups(); }); }
+      else renderGroups();
     }).catch(function () { $("#bn-list").innerHTML = '<div class="bad">مش قادر أقرا البنرات من الشيت.</div>'; });
   }
   $("#bn-add").addEventListener("click", function () {
@@ -934,6 +946,81 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       msg("البنرات اتحفظت ✓ — ظهرت في المتجر.");
     }).catch(function () {
       btn.disabled = false; btn.textContent = "حفظ البنرات";
+      msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>');
+    });
+  });
+
+
+  /* ---------- المجموعات / البراندات ---------- */
+  var BGROUPS2 = [];
+  function grImg(v) { v = String(v || ""); if (v.indexOf("lib:") === 0) return imgFor(v.slice(4)); return v; }
+  function renderGroups() {
+    var all = PRODUCTS || [];
+    $("#gr-list").innerHTML = (BGROUPS2 || []).map(function (g, i) {
+      var ids = Array.isArray(g.ids) ? g.ids : [];
+      return '<div class="card" data-gi="' + i + '">' +
+        '<div class="phead"><h3>مجموعة ' + ar(i + 1) + '</h3><button class="del" data-grdel="' + i + '">حذف</button></div>' +
+        '<div class="field"><label>الاسم (زي ما يظهر للعميل)</label><input data-g="name" value="' + esc(g.name || "") + '" placeholder="مثال: منتجات البروتين"></div>' +
+        '<div class="field"><label>الصورة (اختياري)</label><input data-g="img" value="' + esc(g.img || "") + '" placeholder="lib:hero-basket.jpg أو رابط">' +
+          '<select data-g="lib" style="margin-top:8px"><option value="">اختار من المكتبة…</option>' + LIBS.map(function (k) { return '<option value="lib:' + k + '">' + k + '</option>'; }).join("") + '</select></div>' +
+        '<details><summary>المنتجات (' + ar(ids.length) + ' مختار)</summary>' +
+          '<div class="field" style="margin-top:8px"><input data-g="filter" placeholder="دوّر على منتج…"></div>' +
+          '<div data-glist style="max-height:240px;overflow:auto">' + all.map(function (p) {
+            return '<label class="hint" style="display:flex;align-items:center;gap:8px;padding:6px 0;font-weight:700;font-size:13px"><input type="checkbox" data-gid="' + esc(p.id) + '"' + (ids.indexOf(p.id) >= 0 ? " checked" : "") + ' style="width:auto;margin:0"> ' + esc(p.name) + '</label>';
+          }).join("") + '</div>' +
+        '</details></div>';
+    }).join("") || '<div class="empty">مفيش مجموعات لسه — اضغط «ضيف مجموعة».</div>';
+  }
+  function collectGroups() {
+    var out = BGROUPS2.slice();
+    document.querySelectorAll("#gr-list .card").forEach(function (c) {
+      var i = +c.dataset.gi;
+      var g = function (f) { return c.querySelector('[data-g="' + f + '"]'); };
+      var ids = [];
+      c.querySelectorAll("[data-gid]").forEach(function (cb) { if (cb.checked) ids.push(cb.dataset.gid); });
+      out[i] = { id: (out[i] && out[i].id) || "g" + Date.now() + i, name: g("name").value.trim(), img: g("img").value.trim(), ids: ids, show: "brand" };
+    });
+    return out;
+  }
+  $("#gr-add").addEventListener("click", function () {
+    BGROUPS2 = collectGroups();
+    BGROUPS2.push({ id: "g" + Date.now(), name: "", img: "lib:hero-basket.jpg", ids: [], show: "brand" });
+    renderGroups();
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target.closest("[data-g]");
+    if (!el) return;
+    var f = el.dataset.g, card = el.closest("[data-gi]");
+    if (f === "lib" && el.value) { card.querySelector('[data-g="img"]').value = el.value; }
+  });
+  document.addEventListener("input", function (e) {
+    var el = e.target.closest('[data-g="filter"]');
+    if (!el) return;
+    var q = el.value.trim();
+    el.closest("details").querySelectorAll("[data-gid]").forEach(function (cb) {
+      var lab = cb.closest("label");
+      lab.style.display = !q || lab.textContent.indexOf(q) >= 0 ? "" : "none";
+    });
+  });
+  document.addEventListener("click", function (e) {
+    var d = e.target.closest("[data-grdel]");
+    if (!d) return;
+    if (!confirm("تحذف المجموعة دي؟")) return;
+    BGROUPS2 = collectGroups();
+    BGROUPS2.splice(+d.dataset.grdel, 1);
+    renderGroups();
+  });
+  $("#gr-save").addEventListener("click", function () {
+    var btn = this;
+    var list = collectGroups().filter(function (g) { return g.name; });
+    btn.disabled = true; btn.textContent = "بيحفظ…";
+    MounaAPI.saveConfig(TOKEN, { groups: JSON.stringify(list) }).then(function (r) {
+      btn.disabled = false; btn.textContent = "حفظ المجموعات";
+      if (!r || r.ok === false) { msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>'); return; }
+      BGROUPS2 = list; renderGroups();
+      msg("المجموعات اتحفظت ✓ — ظهرت في الرئيسية.");
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "حفظ المجموعات";
       msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>');
     });
   });
