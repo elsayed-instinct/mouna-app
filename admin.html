@@ -126,7 +126,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
           <div class="field" style="flex:1 1 90px;margin-bottom:8px"><label>الوزن</label><input id="q-weight" placeholder="٥٠٠ جم"></div>
         </div>
         <div class="row">
-          <div class="field" style="margin-bottom:8px"><label>القسم</label><select id="q-cat"><option value="pantry">بقالة</option><option value="dairy">ألبان وأجبان</option><option value="drinks">مشروبات</option><option value="cleaning">منظفات</option><option value="snacks">سناكس</option></select></div>
+          <div class="field" style="margin-bottom:8px"><label>القسم</label><select id="q-cat"><option value="pantry">بقالة</option><option value="dairy">ألبان وأجبان</option><option value="drinks">مشروبات</option><option value="cleaning">منظفات</option><option value="care">عناية شخصية</option><option value="home">أدوات منزلية</option><option value="kids">أطفال</option><option value="snacks">سناكس</option></select></div>
           <div class="field" style="margin-bottom:8px"><label>الصورة</label><select id="q-img"></select></div>
         </div>
         <button class="btn wide" id="q-add">أضف المنتج</button>
@@ -371,7 +371,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         '<div class="row">' +
         '<div class="field"><label>قبل الخصم</label><input data-f="was" type="number" min="0" value="' + esc(p.was || 0) + '"></div>' +
         '<div class="field"><label>القسم</label><select data-f="cat">' +
-        [["pantry", "بقالة"], ["dairy", "ألبان وأجبان"], ["drinks", "مشروبات"], ["cleaning", "منظفات"], ["snacks", "سناكس"]].map(function (c) {
+        [["pantry", "بقالة"], ["dairy", "ألبان وأجبان"], ["drinks", "مشروبات"], ["cleaning", "منظفات"], ["care", "عناية شخصية"], ["home", "أدوات منزلية"], ["kids", "أطفال"], ["snacks", "سناكس"]].map(function (c) {
           return '<option value="' + c[0] + '"' + (p.cat === c[0] ? " selected" : "") + ">" + c[1] + "</option>";
         }).join("") + "</select></div>" +
         "</div>" +
