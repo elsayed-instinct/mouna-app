@@ -257,6 +257,23 @@ h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.2px}
 /* ---------- misc ---------- */
 .legal{text-align:center;font-size:11.5px;font-weight:700;padding:2px 16px 12px;margin:0}
 .legal a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.welcome-strip{background:linear-gradient(90deg,#0E5C43,#12795A);color:#fff;border-radius:16px;padding:12px 14px;margin:10px 16px 4px;text-align:center;box-shadow:0 8px 18px rgba(11,83,64,.18)}
+.welcome-strip b{display:block;font-size:15px;font-family:'El Messiri',sans-serif}
+.welcome-strip small{display:block;font-size:11.5px;opacity:.85;margin-top:3px}
+.welcome-ok{background:var(--mint);border:1.5px solid #CFE6D8;border-radius:14px;padding:11px 13px;font-size:13px;color:var(--green);font-weight:800;margin:14px 0 0}
+.welcome-ok small{display:block;font-weight:600;color:var(--ink2);margin-top:3px;font-size:11.5px}
+.pts-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.pts-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pts-lbl{font-size:12px;color:var(--muted);font-weight:700}
+.pts-bal{font-family:'El Messiri',sans-serif;font-size:30px;font-weight:700;color:var(--green);line-height:1.2}
+.pts-bal span{font-size:13px;color:var(--muted);font-family:inherit;font-weight:700}
+.pts-val{background:var(--mint);color:var(--green);border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px}
+.pts-bar{height:10px;background:var(--line2);border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.pts-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px}
+.pts-meta{font-size:12px;color:var(--ink2);font-weight:700;margin-bottom:10px}
+.pts-rows .orow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink2);margin:5px 0}
+.pts-rows .orow b{color:var(--ink)}
+.pts-hint{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.6}
 .me-links{padding:6px 16px 30px}
 .me-link{display:block;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none}
 .me-link:active{background:var(--mint)}
@@ -524,6 +541,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
   /* ---------- helpers ---------- */
   const ar = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
   const num = (n) => ar(n.toLocaleString("en-US"));
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const imgOf = (o) => (window.IMGS && window.IMGS[o.img]) || o.img;
   // الأرقام العربية/الفارسية بتتحول لإنجليزي قبل الفحص والحفظ (لوحة المفاتيح العربية)
   const digits = (v) =>
@@ -574,6 +592,20 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
   const count = () => items().reduce((s, x) => s + x.q, 0);
   const subtotal = () => items().reduce((s, x) => s + x.p.price * x.q, 0);
   const fee = () => (subtotal() >= BRAND.freeDeliveryOver || subtotal() === 0 ? 0 : BRAND.deliveryFee);
+  let WELCOME = { checked: false, eligible: false, discount: 50, min: 300 };
+  const welcomeAmt = () => (WELCOME.eligible ? WELCOME.discount : 0);
+  const grandTotal = () => Math.max(0, subtotal() + fee() - welcomeAmt());
+  function checkWelcome(force) {
+    const ph = String(digits(form.phone || "")).slice(0, 11);
+    if (ph.length < 11 || subtotal() < 300) { WELCOME.eligible = false; return Promise.resolve(false); }
+    if (WELCOME.checked && !force) return Promise.resolve(WELCOME.eligible);
+    WELCOME.checked = true;
+    return window.MounaAPI.welcome(ph, subtotal()).then(function (r) {
+      WELCOME.eligible = !!(r && r.eligible);
+      if (r && r.discount) WELCOME.discount = Number(r.discount) || 50;
+      return WELCOME.eligible;
+    }).catch(function () { WELCOME.eligible = false; return false; });
+  }
 
   function add(id, q) {
     cart[id] = (cart[id] || 0) + (q || 1);
@@ -682,6 +714,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     const bogo = PRODUCTS.filter((p) => p.bogo);
     const top = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 6);
     return `
+      ${(() => { try { return localStorage.getItem("mouna_ordered") ? "" : `<div class="welcome-strip"><b>٥٠ جنيه هدية على أول أوردر</b><small>من أوردر ٣٠٠ ج.م — مرة واحدة لكل رقم موبايل</small></div>`; } catch (e) { return ""; } })()}
       ${heroHTML()}
       <div class="sec-head"><div><h2>الأقسام</h2></div><a href="#/categories">كل الأقسام</a></div>
       ${catsHTML()}
@@ -887,15 +920,17 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
           <div class="pay on"><span class="radio"></span><div><b>الدفع عند الاستلام</b><small>كاش أو محفظة للمندوب</small></div><span class="tag">الأكثر استخدامًا</span></div>
           <div class="pay off"><span class="radio"></span><div><b>بطاقة / محفظة إلكترونية</b><small>قريبًا</small></div></div>
         </div>
+        <div id="welcome-box"></div>
         <div class="sum" style="margin:18px 0 0">
           <div class="sum-row"><span>${ar(count())} منتج</span><span>${ar(s)} ج.م</span></div>
           <div class="sum-row"><span>التوصيل</span><span class="${fee() ? "" : "free"}">${fee() ? ar(fee()) + " ج.م" : "مجاني"}</span></div>
-          <div class="sum-row total"><span>الإجمالي</span><span>${ar(s + fee())} ج.م</span></div>
+          ${welcomeAmt() ? `<div class="sum-row" style="color:var(--green);font-weight:800"><span>هدية أول أوردر</span><span>− ${ar(welcomeAmt())} ج.م</span></div>` : ""}
+          <div class="sum-row total"><span>الإجمالي</span><span id="sum-total">${ar(grandTotal())} ج.م</span></div>
         </div>
         <div id="form-err"></div>
         <div style="height:14px"></div>
       </div>
-      <div class="cta-bar"><button class="btn" data-act="submit">تأكيد الطلب · ${ar(s + fee())} ج.م</button></div>`;
+      <div class="cta-bar"><button class="btn" data-act="submit">تأكيد الطلب · ${ar(grandTotal())} ج.م</button></div>`;
   }
 
   /* ---------- done ---------- */
@@ -919,6 +954,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         <div class="circle">${ICON.check}</div>
         <h1>تم استلام طلبك</h1>
         <p>${(o.confirmed || !hasWa) ? "الأوردر اتسجل عندنا وهنكلمك لتأكيده." : "خطوة أخيرة: ابعت الأوردر على واتساب عشان يوصلك تأكيد على طول."}</p>
+        <p style="color:var(--green);font-weight:800">هتكسب ${ar(Math.round(Number(o.total) || 0))} نقطة لما الأوردر يتسلّم.</p>
         ${hasWa ? `<a class="wa-btn" href="${wa}" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.7-.7.9-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.3.1-.4l.4-.5.2-.4v-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 3.9c.6.3 1.1.4 1.5.5a3.6 3.6 0 0 0 1.6.1 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></svg>
   ابعت الأوردر على واتساب
@@ -939,6 +975,62 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
 
   /* ---------- تتبع الأوردر ---------- */
   const TRACK_LABELS = { "جديد": "اتسجل عندنا", "مجهز": "اتجهز", "خرج": "مع المندوب", "وصل": "وصل", "تم التسليم": "تم التسليم", "ملغي": "ملغي" };
+  /* ---------- نقاط الولاء ---------- */
+  function ptsValue(bal) { return Math.round((Number(bal) || 0) / 100 * 2 * 100) / 100; }
+  function pointsCard(p) {
+    if (!p) return "";
+    const bal = Math.max(0, Number(p.balance) || 0);
+    const lv = p.level || {};
+    const tiers = [1000, 2000, 3000];
+    let nextAt = 0, tierIdx = -1;
+    for (let i = 0; i < tiers.length; i++) { if (bal < tiers[i]) { nextAt = tiers[i]; tierIdx = i; break; } }
+    const prev = tierIdx > 0 ? tiers[tierIdx - 1] : 0;
+    const pct = nextAt ? Math.max(0, Math.min(100, Math.round((bal - prev) / (nextAt - prev) * 100))) : 100;
+    const soon = Number(p.soon) || 0;
+    return `
+      <div class="pts-card">
+        <div class="pts-top">
+          <div><div class="pts-lbl">رصيد نقاطك</div><div class="pts-bal">${ar(bal)} <span>نقطة</span></div></div>
+          <div class="pts-val">${ar(ptsValue(bal))} ج.م</div>
+        </div>
+        <div class="pts-bar"><i style="width:${pct}%"></i></div>
+        <div class="pts-meta">${nextAt ? `باقي ${ar(nextAt - bal)} نقطة وتوصل مستوى ${ar(nextAt)} (${ar(nextAt / 100 * 2)} ج.م)` : "وصلت أعلى مستوى (٣٠٠٠ نقطة = ٦٠ ج.م)"}</div>
+        <div class="pts-rows">
+          <div class="orow"><span>أقل حد للاستبدال</span><b>١٠٠ نقطة = ٢ ج.م</b></div>
+          <div class="orow"><span>المستويات</span><b>١٠٠٠=٢٠ · ٢٠٠٠=٤٠ · ٣٠٠٠=٦٠ ج.م</b></div>
+          ${soon ? `<div class="orow"><span>نقط هتنتهي قريب</span><b>${ar(soon)} نقطة (${p.soonDate || ""})</b></div>` : ""}
+          <div class="orow"><span>الصلاحية</span><b>سنة من تاريخ الكسب</b></div>
+        </div>
+        <div class="pts-hint">النقط بتتضاف بعد ما الأوردر يتسلّم، وبتتخصم لو الأوردر اترجع.</div>
+      </div>`;
+  }
+  function viewPoints() {
+    return `
+      ${topbar("نقاطي")}
+      <div style="padding:4px 16px 20px">
+        <div class="field" style="margin-bottom:10px"><label>رقم الأوردر</label><input id="pno" placeholder="MN-…" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:10px"><label>آخر ٤ أرقام من موبايلك</label><input id="pp4" inputmode="numeric" maxlength="4" placeholder="٤ أرقام" autocomplete="off"></div>
+        <button class="btn wide" data-act="points-go">اعرض نقاطي</button>
+        <div style="height:14px"></div>
+        <div id="ptsbox"></div>
+      </div>`;
+  }
+  function loadPoints() {
+    const box = document.getElementById("ptsbox");
+    if (!box) return;
+    const no = String(digits((document.getElementById("pno") || {}).value || "")).toUpperCase();
+    const p4 = String(digits((document.getElementById("pp4") || {}).value || "")).slice(-4);
+    if (!no || p4.length !== 4) { box.innerHTML = '<div class="card" style="padding:16px;text-align:center"><b>اكتب رقم الأوردر وآخر ٤ أرقام من موبايلك</b></div>'; return; }
+    box.innerHTML = '<div class="hint">بجيب نقاطك…</div>';
+    window.MounaAPI.points(no, p4).then(function (r) {
+      if (!r || r.error === "verify") { box.innerHTML = '<div class="card" style="padding:16px;text-align:center"><b>البيانات مش مطابقة</b><div class="hint" style="margin-top:6px">راجع رقم الأوردر وآخر ٤ أرقام.</div></div>'; return; }
+      if (!r.found) { box.innerHTML = '<div class="card" style="padding:16px;text-align:center"><b>مفيش أوردر بالرقم ده</b></div>'; return; }
+      box.innerHTML = pointsCard(r) + (r.history && r.history.length ? `<div class="order-card" style="margin-top:12px"><b>آخر الحركات</b>${r.history.slice(0, 8).map(function (h) {
+        return `<div class="orow"><span>${esc(h.kind)}${h.order ? " · " + esc(h.order) : ""}</span><b style="color:${h.points < 0 ? "#B4451F" : "var(--green)"}">${h.points > 0 ? "+" : ""}${ar(h.points)}</b></div>`;
+      }).join("")}</div>` : "");
+    }).catch(function () { box.innerHTML = '<div class="hint">مش قادر أجيب النقاط دلوقتي — جرّب تاني.</div>'; });
+  }
+
   function viewTrack(no) {
     return `
       ${topbar("تتبع أوردرك")}
@@ -979,7 +1071,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     if (!p4) { p4 = String(sessionStorage.getItem("t_p4") || ""); }
     window.MounaAPI.track(no, p4).then((r) => {
       if (r && r.error === "verify") { box.innerHTML = '<div class="card" style="padding:18px;text-align:center"><b>محتاج آخر ٤ أرقام من موبايلك</b><div class="hint" style="margin-top:6px">اكتبهم مع رقم الأوردر عشان نعرض الحالة.</div></div>'; return; }
-      box.innerHTML = trackHTML(r);
+      box.innerHTML = trackHTML(r) + (r.points ? pointsCard(r.points) : "");
     }).catch(() => {
       box.innerHTML = '<div class="hint">مش قادر أجيب الحالة دلوقتي — جرّب تاني.</div>';
     });
@@ -994,6 +1086,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         <p>تسجيل الدخول والعنوان المحفوظ وطلباتي هتكون هنا في النسخة الكاملة.</p>
       </div>
       <div class="me-links">
+        <a class="me-link" href="#/points">نقاطي</a>
         <a class="me-link" href="#/track">تتبع أوردر</a>
         <a class="me-link" href="support.html">الدعم والمساعدة</a>
         <a class="me-link" href="privacy.html">سياسة الخصوصية</a>
@@ -1027,6 +1120,9 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     } else if (parts[0] === "track") {
       html = viewTrack(parts[1] || "");
       noTabs = true;
+    } else if (parts[0] === "points") {
+      html = viewPoints();
+      active = "me";
     } else if (parts[0] === "me") {
       html = viewMe();
       active = "me";
@@ -1046,6 +1142,10 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     window.scrollTo(0, 0);
     if (!parts.length) startHero();
     if (parts[0] === "track") loadTrack(parts[1] || "");
+    if (parts[0] === "checkout") {
+      paintWelcome();
+      if (String(form.phone || "").length === 11) { checkWelcome(true).then(paintWelcome); }
+    }
   }
 
   /* ---------- hero carousel ---------- */
@@ -1113,6 +1213,10 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       render();
       return;
     }
+    if (act === "points-go") {
+      loadPoints();
+      return;
+    }
     if (act === "track-go") {
       const v = (document.getElementById("tno").value || "").trim();
       if (v) { var p4v = document.getElementById("tp4"); if (p4v) sessionStorage.setItem("t_p4", String(digits(p4v.value)).slice(-4)); location.hash = "#/track/" + encodeURIComponent(v); }
@@ -1148,6 +1252,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       }
       form.note = digits((document.getElementById("f-note") || {}).value || "");
       const btn = el;
+      // السيرفر هو اللي بيقرر أهلية هدية أول أوردر ويحسب الإجمالي النهائي بنفسه
       if (btn.dataset.busy === "1") return;
       btn.dataset.busy = "1";
       const oldLabel = btn.textContent;
@@ -1168,7 +1273,8 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         items: JSON.stringify(lines),
         subtotal: subtotal(),
         delivery: fee(),
-        total: subtotal() + fee(),
+        total: grandTotal(),
+        welcome: welcomeAmt() ? "1" : "",
         demo: DEMO ? "1" : ""
       };
       const finish = (confirmed) => {
@@ -1180,6 +1286,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         };
         cart = {};
         saveCart();
+        try { localStorage.setItem("mouna_ordered", "1"); } catch (e) {}
         location.hash = "#/done";
       };
       if (window.MounaAPI && window.MounaAPI.configured()) {
@@ -1225,6 +1332,27 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       .catch(function () {});
   }
 
+  function welcomeBoxHTML() {
+    if (!WELCOME.eligible) {
+      if (subtotal() >= 300) return "";
+      return `<div class="welcome-ok" style="background:#F8EFD6;color:#7A5F0E;border-color:#EBD9A6">٥٠ جنيه هدية على أول أوردر<small>بتتفعّل لما الأوردر يوصل ${ar(300)} ج.م</small></div>`;
+    }
+    return `<div class="welcome-ok">🎁 ٥٠ جنيه هدية أول أوردر اتخصمت<small>مرة واحدة لكل رقم موبايل — مش بتتجمع مع أي كود خصم تاني</small></div>`;
+  }
+  function paintWelcome() {
+    const box = document.getElementById("welcome-box");
+    if (box) box.innerHTML = welcomeBoxHTML();
+    const t = document.getElementById("sum-total");
+    if (t) t.textContent = ar(grandTotal()) + " ج.م";
+    const c = document.querySelector('[data-act="submit"]');
+    if (c) c.textContent = "تأكيد الطلب · " + ar(grandTotal()) + " ج.م";
+  }
+  document.addEventListener("input", function (e) {
+    if (!e.target || e.target.id !== "f-phone") return;
+    form.phone = digits(e.target.value).slice(0, 11);
+    if (form.phone.length === 11) { checkWelcome(true).then(paintWelcome); }
+    else { WELCOME.eligible = false; paintWelcome(); }
+  });
   window.addEventListener("hashchange", render);
   render();
   if (DEMO) { var _db = document.getElementById("demo-bar"); if (_db) _db.style.display = "block"; }
