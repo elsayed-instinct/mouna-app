@@ -140,6 +140,7 @@ window.MounaAPI = (function () {
         wallet_instapay: w.instapay || "", wallet_name: w.name || ""
       }, 2500);
     },
+    my: function (list) { return jsonp("my", { list: list || "" }, 15000); },
     img: function (id) { return jsonp("img", { id: id || "" }, 15000); },
     saveConfig: function (token, o) { return post(Object.assign({ type: "settings", token: token }, o || {}), 2500); },
     bannerImg: function (token, id, dataUrl) { return post({ type: "bannerimg", token: token, id: id || "", data: dataUrl }, 5000); },
