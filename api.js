@@ -131,6 +131,17 @@ window.MounaAPI = (function () {
     saveCourier: function (token, c) {
       return post({ type: "courier", token: token, id: c.id || "", name: c.name || "", phone: c.phone || "", pin: c.pin || "", active: c.active === false ? "" : "1" }, 2000);
     },
+    settings: function () { return jsonp("settings", {}, 8000); },
+    uploadReceipt: function (id, dataUrl) { return post({ type: "receipt", id: id || "", data: dataUrl }, 4000); },
+    saveSettings: function (token, w) {
+      return post({
+        type: "settings", token: token, wallet_enabled: w.enabled ? "1" : "0",
+        wallet_vodafone: w.vodafone || "", wallet_orange: w.orange || "",
+        wallet_instapay: w.instapay || "", wallet_name: w.name || ""
+      }, 2500);
+    },
+    transfer: function (token, no, ok) { return post({ type: "transfer", token: token, no: no, ok: ok ? "1" : "0" }, 2000); },
+    receipt: function (token, id) { return jsonp("receipt", { token: token, id: id || "" }, 20000); },
     track: function (no, p4) {
       return jsonp("order", { no: no, p4: p4 || "" }, 10000);
     },
@@ -174,7 +185,7 @@ window.MounaOrder = (function () {
     if (o.subtotal != null) lines.push("المجموع الفرعي: " + money(o.subtotal));
     if (o.delivery != null) lines.push("التوصيل: " + (o.delivery ? money(o.delivery) : "مجاني"));
     if (o.total != null) lines.push("الإجمالي: " + money(o.total));
-    lines.push("الدفع: عند الاستلام");
+    lines.push("الدفع: " + (o.pay === "wallet" ? ("تحويل محفظة" + (o.ref ? " — مرجع " + o.ref : "")) : "عند الاستلام"));
     if (o.note) lines.push("ملاحظات: " + o.note);
     return lines.join("\n");
   }
