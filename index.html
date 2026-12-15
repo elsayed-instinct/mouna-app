@@ -1615,11 +1615,9 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     </div>`;
   }
   function catGridHTML() {
-    const list = CATEGORIES.filter((c) => c.id !== "offers" && PRODUCTS.some((p) => p.cat === c.id));
-    const offs = PRODUCTS.filter((p) => oldOf(p) > 0);
-    const all = offs.length ? [{ id: "offers", name: "عروض", img: "hero-basket.jpg", accent: true }].concat(list) : list;
+    const all = CATEGORIES.filter((c) => c.id !== "offers" && PRODUCTS.some((p) => p.cat === c.id));
     return `<div class="catgrid">${all.map((c) => {
-      const ps = c.id === "offers" ? offs : PRODUCTS.filter((p) => p.cat === c.id);
+      const ps = PRODUCTS.filter((p) => p.cat === c.id);
       const custom = SET.catimgs && SET.catimgs[c.id];
       const img = custom ? settingImg({ img: custom }) : (ps[0] ? imgOf(ps[0]) : imgOf(c));
       const mp = maxPct(ps);
