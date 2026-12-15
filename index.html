@@ -262,6 +262,17 @@ h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.2px}
 .welcome-strip small{display:block;font-size:11.5px;opacity:.85;margin-top:3px}
 .welcome-ok{background:var(--mint);border:1.5px solid #CFE6D8;border-radius:14px;padding:11px 13px;font-size:13px;color:var(--green);font-weight:800;margin:14px 0 0}
 .welcome-ok small{display:block;font-weight:600;color:var(--ink2);margin-top:3px;font-size:11.5px}
+.wallet-box{margin-top:10px;border:1.5px solid #CFE6D8;background:#F4FAF6;border-radius:14px;padding:12px 13px}
+.wallet-box .wstep{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;font-size:13px;color:var(--ink2);line-height:1.65}
+.wallet-box .wstep b{background:var(--green);color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;flex:0 0 auto;margin-top:3px}
+.wallet-box .amt{font-weight:800;color:var(--green)}
+.wnum{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #DCEBE1;border-radius:10px;padding:8px 11px;margin:5px 0;font-size:13.5px}
+.wnum b{letter-spacing:.5px;color:var(--green);font-size:15px}
+.wname{font-size:12.5px;color:var(--ink2);margin:7px 0 3px}
+.wnote{margin-top:10px;font-size:12px;color:#7A5F0E;background:#F8EFD6;border:1px solid #EBD9A6;border-radius:10px;padding:8px 10px;line-height:1.6}
+.rcpt-prev img{max-width:130px;border-radius:10px;border:1px solid var(--line);margin-top:6px;display:block}
+.rcpt-st{font-size:12px;margin-top:6px;color:var(--green);font-weight:700}
+.file-inp{font-size:13px;padding:9px;background:#fff;border:1.5px dashed #CFE6D8;border-radius:11px;width:100%}
 .pts-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
 .pts-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .pts-lbl{font-size:12px;color:var(--muted);font-weight:700}
@@ -304,7 +315,7 @@ h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.2px}
 <nav id="tabbar" class="tabbar"></nav>
 <div id="toast" class="toast"></div>
 <script src="config.js?v=3"></script>
-<script src="api.js?v=3"></script>
+<script src="api.js?v=4"></script>
 <script>
 // الجمعية هوم — بيانات النموذج (كل حاجة تتغير من هنا)
 const CFG = window.MOUNA_CONFIG || {};
@@ -595,6 +606,31 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
   let WELCOME = { checked: false, eligible: false, discount: 50, min: 300 };
   const welcomeAmt = () => (WELCOME.eligible ? WELCOME.discount : 0);
   const grandTotal = () => Math.max(0, subtotal() + fee() - welcomeAmt());
+  let WALLET = { ready: false, enabled: false, vodafone: "", orange: "", instapay: "", name: "" };
+  function loadWallet() {
+    if (!(window.MounaAPI && window.MounaAPI.configured())) return Promise.resolve(WALLET);
+    return window.MounaAPI.settings().then(function (r) {
+      if (r && r.wallet) WALLET = r.wallet;
+      if (!WALLET.ready && form.pay === "wallet") form.pay = "cod";
+      return WALLET;
+    }).catch(function () { return WALLET; });
+  }
+  function walletBox() {
+    const rows = [];
+    if (WALLET.vodafone) rows.push(["فودافون كاش", WALLET.vodafone]);
+    if (WALLET.orange) rows.push(["أورنج كاش", WALLET.orange]);
+    if (WALLET.instapay) rows.push(["إنستاباي", WALLET.instapay]);
+    return `<div class="wallet-box">
+      <div class="wstep"><b>١</b><span>حوّل <span class="amt">${ar(grandTotal())} ج.م</span> على واحد من الأرقام دي:</span></div>
+      ${rows.map((r) => `<div class="wnum"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}
+      ${WALLET.name ? `<div class="wname">اسم صاحب المحفظة: <b>${esc(WALLET.name)}</b></div>` : ""}
+      <div class="wstep" style="margin-top:8px"><b>٢</b><span>اكتب رقم العملية (المرجع) اللي هيظهرلك في رسالة التحويل.</span></div>
+      <div class="wstep"><b>٣</b><span>ارفع صورة الإيصال لو معاك — مش إجباري بس بيسرّع التأكيد.</span></div>
+      <div class="field" style="margin:10px 0 8px"><label for="f-ref">رقم العملية / المرجع</label><input id="f-ref" inputmode="numeric" value="${esc(form.ref)}" placeholder="مثال: 512345678"></div>
+      <div class="field" style="margin:0"><label>صورة الإيصال (اختياري)</label><input id="f-receipt" type="file" accept="image/*" class="file-inp"><div class="rcpt-prev" id="rcpt-prev"></div><div class="rcpt-st" id="rcpt-st"></div></div>
+      <div class="wnote">الأوردر هيتحفظ بحالة «بانتظار تأكيد التحويل»، ومش هيتحسب مدفوع غير لما نتأكد من التحويل.</div>
+    </div>`;
+  }
   function checkWelcome(force) {
     const ph = String(digits(form.phone || "")).slice(0, 11);
     if (ph.length < 11 || subtotal() < 300) { WELCOME.eligible = false; return Promise.resolve(false); }
@@ -901,7 +937,18 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
   }
 
   /* ---------- checkout ---------- */
-  let form = { name: "", phone: "", addr: "", area: AREAS[0], slot: SLOTS[0], pay: "cod", note: "" };
+  let form = { name: "", phone: "", addr: "", area: AREAS[0], slot: SLOTS[0], pay: "cod", note: "", ref: "", receiptId: "" };
+  function syncForm() {
+    const n = document.getElementById("f-name"), p = document.getElementById("f-phone"),
+      a = document.getElementById("f-addr"), nt = document.getElementById("f-note"),
+      rf = document.getElementById("f-ref"), ar2 = document.getElementById("f-area");
+    if (n) form.name = digits(n.value.trim());
+    if (p) form.phone = digits(p.value.trim());
+    if (a) form.addr = digits(a.value.trim());
+    if (nt) form.note = digits(nt.value.trim());
+    if (rf) form.ref = digits(rf.value.trim());
+    if (ar2) form.area = ar2.value;
+  }
   function viewCheckout() {
     if (!items().length) return viewCart();
     const s = subtotal();
@@ -917,8 +964,9 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
           <div class="chips-row">${SLOTS.map((sl) => `<button class="chip ${sl === form.slot ? "on" : ""}" data-act="slot" data-id="${sl}">${sl}</button>`).join("")}</div>
         </div>
         <div class="field" style="margin-top:18px"><label>طريقة الدفع</label>
-          <div class="pay on"><span class="radio"></span><div><b>الدفع عند الاستلام</b><small>كاش أو محفظة للمندوب</small></div><span class="tag">الأكثر استخدامًا</span></div>
-          <div class="pay off"><span class="radio"></span><div><b>بطاقة / محفظة إلكترونية</b><small>قريبًا</small></div></div>
+          <div class="pay ${form.pay === "cod" ? "on" : "off"}" data-act="pay" data-id="cod"><span class="radio"></span><div><b>الدفع عند الاستلام</b><small>كاش أو محفظة للمندوب</small></div><span class="tag">الأكثر استخدامًا</span></div>
+          <div class="pay ${form.pay === "wallet" ? "on" : "off"}" data-act="pay" data-id="wallet"${WALLET.ready ? "" : ' style="opacity:.5"'}><span class="radio"></span><div><b>تحويل محفظة</b><small>${WALLET.ready ? "فودافون كاش / أورنج / إنستاباي" : "مش متاح دلوقتي"}</small></div></div>
+          ${form.pay === "wallet" && WALLET.ready ? walletBox() : ""}
         </div>
         <div id="welcome-box"></div>
         <div class="sum" style="margin:18px 0 0">
@@ -952,8 +1000,8 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     return `
       <div class="done">
         <div class="circle">${ICON.check}</div>
-        <h1>تم استلام طلبك</h1>
-        <p>${(o.confirmed || !hasWa) ? "الأوردر اتسجل عندنا وهنكلمك لتأكيده." : "خطوة أخيرة: ابعت الأوردر على واتساب عشان يوصلك تأكيد على طول."}</p>
+        <h1>${o.pay === "wallet" ? "استلمنا طلبك — مستني تأكيد التحويل" : "تم استلام طلبك"}</h1>
+        <p>${o.pay === "wallet" ? "أول ما نتأكد من التحويل هنأكد الأوردر ونكلمك. تقدر تتابع الحالة من صفحة التتبع." : ((o.confirmed || !hasWa) ? "الأوردر اتسجل عندنا وهنكلمك لتأكيده." : "خطوة أخيرة: ابعت الأوردر على واتساب عشان يوصلك تأكيد على طول.")}</p>
         <p style="color:var(--green);font-weight:800">هتكسب ${ar(Math.round(Number(o.total) || 0))} نقطة لما الأوردر يتسلّم.</p>
         ${hasWa ? `<a class="wa-btn" href="${wa}" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.7-.7.9-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.3.1-.4l.4-.5.2-.4v-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 3.9c.6.3 1.1.4 1.5.5a3.6 3.6 0 0 0 1.6.1 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></svg>
@@ -962,7 +1010,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         <div class="order-card">
           <div class="orow"><span>رقم الطلب</span><b class="num">${o.no}</b></div>
           <div class="orow"><span>الإجمالي</span><b>${ar(o.total)} ج.م</b></div>
-          <div class="orow"><span>الدفع</span><b>عند الاستلام</b></div>
+          <div class="orow"><span>الدفع</span><b>${o.pay === "wallet" ? "تحويل محفظة — بانتظار التأكيد" : "عند الاستلام"}</b></div>
           <div class="orow"><span>وقت التسليم</span><b>${o.slot}</b></div>
           <div class="orow"><span>المنطقة</span><b>${o.area}</b></div>
         </div>
@@ -1228,7 +1276,15 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       return;
     }
     if (act === "slot") {
+      syncForm();
       form.slot = id;
+      render();
+      return;
+    }
+    if (act === "pay") {
+      syncForm();
+      if (id === "wallet" && !WALLET.ready) { toast("التحويل مش متاح دلوقتي"); return; }
+      form.pay = id;
       render();
       return;
     }
@@ -1251,6 +1307,8 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         return;
       }
       form.note = digits((document.getElementById("f-note") || {}).value || "");
+      form.ref = digits((document.getElementById("f-ref") || {}).value || "").slice(0, 40);
+      if (form.pay === "wallet" && !WALLET.ready) form.pay = "cod";
       const btn = el;
       // السيرفر هو اللي بيقرر أهلية هدية أول أوردر ويحسب الإجمالي النهائي بنفسه
       if (btn.dataset.busy === "1") return;
@@ -1275,6 +1333,9 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         delivery: fee(),
         total: grandTotal(),
         welcome: welcomeAmt() ? "1" : "",
+        pay: form.pay === "wallet" ? "wallet" : "cod",
+        ref: form.pay === "wallet" ? form.ref : "",
+        receipt: form.pay === "wallet" ? (form.receiptId || "") : "",
         demo: DEMO ? "1" : ""
       };
       const finish = (confirmed) => {
@@ -1282,8 +1343,9 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
           no: order.no, total: order.total, slot: order.slot, area: order.area,
           name: order.name, phone: order.phone, addr: order.addr,
           subtotal: order.subtotal, delivery: order.delivery, note: order.note,
-          items: lines, confirmed: confirmed
+          items: lines, confirmed: confirmed, pay: order.pay, ref: order.ref
         };
+        form.pay = "cod"; form.ref = ""; form.receiptId = "";
         cart = {};
         saveCart();
         try { localStorage.setItem("mouna_ordered", "1"); } catch (e) {}
@@ -1312,6 +1374,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     }
   });
 
+  loadWallet();
   if (window.MounaAPI && window.MounaAPI.configured()) {
     window.MounaAPI.products()
       .then(function (res) {
@@ -1353,6 +1416,53 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     if (form.phone.length === 11) { checkWelcome(true).then(paintWelcome); }
     else { WELCOME.eligible = false; paintWelcome(); }
   });
+  /* ---------- صورة الإيصال ---------- */
+  function shrinkImage(file, cb) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      const img = new Image();
+      img.onload = function () {
+        let max = 1100, q = 0.62;
+        const draw = function () {
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale) || 1;
+          c.height = Math.round(img.height * scale) || 1;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const url = c.toDataURL("image/jpeg", q);
+          if (url.length > 128000 && q > 0.34) { q -= 0.12; max = Math.round(max * 0.85); draw(); return; }
+          cb(url);
+        };
+        draw();
+      };
+      img.onerror = function () { cb(null); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb(null); };
+    reader.readAsDataURL(file);
+  }
+  document.addEventListener("change", function (e) {
+    if (!e.target || e.target.id !== "f-receipt") return;
+    const f = e.target.files && e.target.files[0];
+    const st = document.getElementById("rcpt-st");
+    if (!f) return;
+    form.receiptId = "";
+    if (st) st.textContent = "بيتجهّز…";
+    shrinkImage(f, function (url) {
+      if (!url) { if (st) st.textContent = "الصورة مش اتقرت — جرّب صورة تانية."; return; }
+      const prev = document.getElementById("rcpt-prev");
+      if (prev) prev.innerHTML = '<img src="' + url + '" alt="الإيصال">';
+      const id = "rc" + Date.now() + Math.floor(Math.random() * 900);
+      if (st) st.textContent = "بيرفع…";
+      if (window.MounaAPI && window.MounaAPI.configured()) {
+        window.MounaAPI.uploadReceipt(id, url).then(function () {
+          form.receiptId = id;
+          if (st) st.textContent = "الإيصال اترفع ✓";
+        }).catch(function () { if (st) st.textContent = "الرفع مش اتأكد — تقدر تبعته على واتساب."; });
+      }
+    });
+  });
+
   window.addEventListener("hashchange", render);
   render();
   if (DEMO) { var _db = document.getElementById("demo-bar"); if (_db) _db.style.display = "block"; }
@@ -1368,3 +1478,4 @@ if ("serviceWorker" in navigator) {
 </script>
 </body>
 </html>
+
