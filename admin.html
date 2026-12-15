@@ -215,7 +215,14 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         <p class="hint" style="margin:0">مجموعة = اسم + صورة + منتجات مختارة. بتظهر كشريط «براندات» في الرئيسية، وتقدر تختارها كوجهة لأي بنر (زي «كل منتجات البروتين»).</p>
       </div>
       <div id="gr-list"></div>
-      <button class="btn ghost wide" id="gr-add" style="margin-bottom:12px">+ ضيف مجموعة</button>
+      <button class="btn ghost wide" id="gr-add" style="margin-bottom:14px">+ ضيف مجموعة</button>
+
+      <div class="card">
+        <h3 style="margin-bottom:6px">صور الأقسام</h3>
+        <p class="hint" style="margin:0">صورة كل قسم في شبكة «تسوّق حسب الفئة». لو سيبتها فاضية، المتجر بياخد صورة أول منتج في القسم.</p>
+      </div>
+      <div id="ci-list"></div>
+      <div class="sticky" style="margin-bottom:12px"><button class="btn" id="ci-save" style="flex:1">حفظ صور الأقسام</button></div>
       <div class="sticky"><button class="btn" id="gr-save" style="flex:1">حفظ المجموعات</button></div>
     </section>
 
@@ -882,7 +889,9 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
     MounaAPI.settings().then(function (r) {
       if (r) { BBANNERS = Array.isArray(r.banners) ? r.banners : []; BGROUPS = Array.isArray(r.groups) ? r.groups : []; }
       BGROUPS2 = BGROUPS.slice();
+      if (r && r.catimgs && typeof r.catimgs === "object") CIMGS = r.catimgs;
       renderBanners();
+      renderCatImgs();
       if (!(PRODUCTS || []).length) { MounaAPI.products().then(function (pr) { PRODUCTS = (pr && pr.products) || []; renderGroups(); }).catch(function () { renderGroups(); }); }
       else renderGroups();
     }).catch(function () { $("#bn-list").innerHTML = '<div class="bad">مش قادر أقرا البنرات من الشيت.</div>'; });
@@ -1022,6 +1031,46 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       msg("المجموعات اتحفظت ✓ — ظهرت في الرئيسية.");
     }).catch(function () {
       btn.disabled = false; btn.textContent = "حفظ المجموعات";
+      msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>');
+    });
+  });
+
+
+  /* ---------- صور الأقسام ---------- */
+  var CATS = [["pantry", "بقالة"], ["dairy", "ألبان وأجبان"], ["drinks", "مشروبات"], ["cleaning", "منظفات"], ["care", "عناية شخصية"], ["home", "أدوات منزلية"], ["kids", "أطفال"], ["snacks", "سناكس"]];
+  var CIMGS = {};
+  function renderCatImgs() {
+    $("#ci-list").innerHTML = CATS.map(function (c) {
+      var v = CIMGS[c[0]] || "";
+      return '<div class="card" data-ci="' + c[0] + '" style="padding:12px">' +
+        '<div class="field" style="margin-bottom:6px"><label>' + esc(c[1]) + '</label>' +
+        '<input data-ci-img value="' + esc(v) + '" placeholder="lib:hero-basket.jpg أو رابط"></div>' +
+        '<select data-ci-lib><option value="">اختار من المكتبة…</option>' + LIBS.map(function (k) { return '<option value="lib:' + k + '">' + k + '</option>'; }).join("") + '</select>' +
+        '</div>';
+    }).join("");
+  }
+  function collectCatImgs() {
+    var o = {};
+    document.querySelectorAll("#ci-list [data-ci]").forEach(function (c) {
+      var v = c.querySelector("[data-ci-img]").value.trim();
+      if (v) o[c.dataset.ci] = v;
+    });
+    return o;
+  }
+  document.addEventListener("change", function (e) {
+    var el = e.target.closest("[data-ci-lib]");
+    if (!el || !el.value) return;
+    el.closest("[data-ci]").querySelector("[data-ci-img]").value = el.value;
+  });
+  $("#ci-save").addEventListener("click", function () {
+    var btn = this, o = collectCatImgs();
+    btn.disabled = true; btn.textContent = "بيحفظ…";
+    MounaAPI.saveConfig(TOKEN, { catimgs: JSON.stringify(o) }).then(function (r) {
+      btn.disabled = false; btn.textContent = "حفظ صور الأقسام";
+      if (!r || r.ok === false) { msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>'); return; }
+      CIMGS = o; msg("صور الأقسام اتحفظت ✓");
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "حفظ صور الأقسام";
       msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>');
     });
   });
