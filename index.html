@@ -307,6 +307,60 @@ h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.2px}
 #app>header,#app>div,#app>section{animation:mounaUp .3s cubic-bezier(.22,.8,.3,1) both}
 @media (prefers-reduced-motion:reduce){#app>header,#app>div,#app>section{animation:none}}
 .demo-bar{position:sticky;top:0;z-index:60;background:#8A6C10;color:#fff;text-align:center;font-size:12px;font-weight:800;line-height:1.5;padding:8px 14px}
+/* ---------- بنرات العروض + عروض اليوم + العنوان + شريط التوصيل ---------- */
+.b-offer{position:absolute;bottom:8px;inset-inline-end:8px;background:#12211C;color:#fff;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:8px}
+.promise-strip{display:flex;align-items:center;gap:7px;background:var(--mint);color:var(--green);border-radius:12px;padding:8px 12px;margin:10px 16px 0;font-size:12px;font-weight:800}
+.promise-strip svg{width:15px;height:15px;stroke:var(--green);flex:0 0 auto}
+.hero-slide .hero-cta{box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.freebar{position:fixed;left:0;right:0;bottom:0;max-width:440px;margin:0 auto;background:#12211C;color:#fff;padding:9px 14px calc(10px + env(safe-area-inset-bottom));z-index:39;font-size:12px;font-weight:800;display:flex;align-items:center;gap:9px;box-shadow:0 -8px 20px rgba(18,33,28,.18)}
+.freebar.hide{display:none}
+.freebar .fb-txt{flex:1;min-width:0;line-height:1.45}
+.freebar .fb-txt b{color:var(--gold)}
+.freebar.done{background:var(--green)}
+.freebar .fb-bar{position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.18)}
+.freebar .fb-bar i{display:block;height:100%;background:var(--gold);border-radius:0 3px 3px 0;transition:width .3s}
+body.has-freebar #app{padding-bottom:158px}
+body.has-freebar .tabbar{bottom:38px}
+body.has-freebar .toast{bottom:140px}
+.brand-rail{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 6px;scrollbar-width:none}
+.brand-rail::-webkit-scrollbar{display:none}
+.brand-chip{flex:0 0 auto;width:96px;background:#fff;border:1px solid var(--line2);border-radius:16px;padding:10px 8px;text-align:center;box-shadow:0 6px 16px rgba(18,33,28,.05)}
+.brand-logo{width:44px;height:44px;border-radius:14px;background:var(--mint);margin:0 auto 7px;display:grid;place-items:center;overflow:hidden;font-family:'El Messiri',sans-serif;font-weight:800;color:var(--green);font-size:19px}
+.brand-logo img{width:100%;height:100%;object-fit:cover}
+.brand-chip b{display:block;font-size:11.5px;line-height:1.3;color:var(--ink)}
+.brand-chip small{display:block;font-size:10px;color:var(--green);font-weight:800;margin-top:3px}
+.catbanner{display:block;margin:0 16px 12px;border-radius:18px;overflow:hidden;position:relative;min-height:112px;background:var(--green) center/cover no-repeat;box-shadow:0 10px 24px rgba(10,70,51,.16)}
+.catbanner::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(6,32,23,.9),rgba(6,32,23,.45) 60%,rgba(6,32,23,.15))}
+.catbanner .cb-in{position:relative;z-index:2;padding:16px;color:#fff}
+.catbanner h3{font-size:16px;margin-bottom:3px}
+.catbanner small{font-size:11.5px;opacity:.85;font-weight:600}
+.catbanner .cb-go{display:inline-block;margin-top:9px;background:#fff;color:var(--green);font-size:11.5px;font-weight:800;padding:6px 13px;border-radius:99px}
+.disc-badge{position:absolute;bottom:8px;inset-inline-start:8px;background:var(--gold);color:#3B2C06;font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px}
+.addr-bar{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);font-weight:700;background:var(--mint);padding:5px 10px;border-radius:99px;margin-inline-start:auto;min-width:0;max-width:56%;border:0}
+.addr-bar b{color:var(--green);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addr-bar svg{width:12px;height:12px;flex:0 0 auto}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,25,20,.45);z-index:70;opacity:0;pointer-events:none;transition:.2s}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:440px;margin:0 auto;background:var(--cream);border-radius:22px 22px 0 0;z-index:71;transform:translateY(104%);transition:transform .25s cubic-bezier(.22,.8,.3,1);max-height:88vh;overflow:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet-hd h2{font-size:16px}
+.sheet-x{border:0;background:#fff;border-radius:99px;width:32px;height:32px;font-size:16px;font-weight:800;color:var(--ink2)}
+.addr-row{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.addr-row.on{border-color:var(--green);background:#F4FAF7}
+.addr-row .ai{width:34px;height:34px;border-radius:11px;background:var(--mint);display:grid;place-items:center;flex:0 0 auto}
+.addr-row .ai svg{width:16px;height:16px;stroke:var(--green)}
+.addr-row .am{flex:1;min-width:0}
+.addr-row .am b{display:block;font-size:13px}
+.addr-row .am small{display:block;font-size:11.5px;color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addr-row .ab{border:0;background:none;font-size:11.5px;font-weight:800;color:var(--green);padding:6px}
+.addr-row .ab.del{color:var(--red)}
+.ask-addr{position:fixed;left:12px;right:12px;bottom:96px;max-width:416px;margin:0 auto;background:#12211C;color:#fff;border-radius:16px;padding:12px 14px;z-index:65;box-shadow:0 14px 34px rgba(18,33,28,.3);font-size:12.5px;font-weight:700}
+.ask-addr b{color:var(--gold)}
+.ask-addr .ar-row{display:flex;gap:8px;margin-top:9px}
+.ask-addr .ar-row button{flex:1;border:0;border-radius:11px;padding:9px;font-size:12.5px;font-weight:800}
+.ask-addr .yes{background:#fff;color:var(--green)}
+.ask-addr .no{background:rgba(255,255,255,.14);color:#fff}
 </style>
 </head>
 <body>
@@ -681,6 +735,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
           <img src="${imgOf(p)}" alt="${p.name}" loading="lazy">
           ${pct(p) > 0 ? `<span class="b-disc">${ar(pct(p))}٪</span>` : ""}
           ${p.bogo ? '<span class="b-bogo">١+١</span>' : ""}
+          ${p.offer ? `<span class="b-offer">${esc(p.offer)}</span>` : ""}
           ${Number(p.stock) <= 0 ? '<span class="b-out">خلص</span>' : ""}
         </a>
         <div class="card-body">
@@ -718,6 +773,33 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
 
   /* ---------- home ---------- */
   function heroHTML() {
+    const bs = homeBanners();
+    if (bs.length) {
+      return (
+        `<div class="hero" id="hero">` +
+        bs.map((b) => `
+        <a class="hero-slide" href="${esc(b.href || "#/")}" style="background-image:url('${settingImg(b)}')">
+          ${b.sub ? `<span class="hero-kicker">${esc(b.sub)}</span>` : ""}
+          <h2>${esc(b.title || "")}</h2>
+          ${b.cta ? `<span class="hero-cta">${esc(b.cta)}</span>` : ""}
+        </a>`).join("") +
+        `</div><div class="dots" id="dots">${bs.map((_, i) => `<span class="${i === 0 ? "on" : ""}"></span>`).join("")}</div>`
+      );
+    }
+    const deals = dealList().slice(0, 5);
+    if (deals.length) {
+      return (
+        `<div class="hero" id="hero">` +
+        deals.map((p) => `
+        <a class="hero-slide" href="#/product/${p.id}" style="background-image:url('${imgOf(p)}')">
+          <span class="hero-kicker">${pct(p) > 0 ? `خصم ${ar(pct(p))}٪` : (p.bogo ? "١ + ١" : "عرض")}</span>
+          <h2>${esc(p.name)}</h2>
+          <div class="hero-sub">${esc(p.weight || "")} · ${ar(p.price)} ج.م</div>
+          <span class="hero-cta">اطلب دلوقتي</span>
+        </a>`).join("") +
+        `</div><div class="dots" id="dots">${deals.map((_, i) => `<span class="${i === 0 ? "on" : ""}"></span>`).join("")}</div>`
+      );
+    }
     return (
       `<div class="hero" id="hero">` +
       HERO.map(
@@ -752,7 +834,9 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     const top = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 6);
     return `
       ${(() => { try { return localStorage.getItem("mouna_ordered") ? "" : `<div class="welcome-strip"><b>٥٠ جنيه هدية على أول أوردر</b><small>من أوردر ٣٠٠ ج.م — مرة واحدة لكل رقم موبايل</small></div>`; } catch (e) { return ""; } })()}
+      ${promiseStrip()}
       ${heroHTML()}
+      ${dealsHTML()}
       <div class="sec-head"><div><h2>الأقسام</h2></div><a href="#/categories">كل الأقسام</a></div>
       ${catsHTML()}
       <div class="sec-head"><div><h2>١ + ١</h2><div class="sub">اشترى واحد وخد التانى ببلاش</div></div><a href="#/category/offers">كل العروض</a></div>
@@ -1142,6 +1226,91 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       </div>`;
   }
 
+
+  /* ---------- إعدادات المتجر: بنرات/توصيل/مجموعات ---------- */
+  let SET = { freeOver: 0, promise: "", banners: [], groups: [], catbanners: {} };
+  const IMGID = {};
+  function settingImg(b) {
+    if (!b || !b.img) return "";
+    const v = String(b.img);
+    if (v.indexOf("lib:") === 0) return imgOf({ img: v.slice(4) });
+    if (v.indexOf("id:") === 0) return IMGID[v.slice(3)] || "";
+    return v;
+  }
+  function resolveBannerImgs() {
+    if (!(window.MounaAPI && window.MounaAPI.configured())) return Promise.resolve();
+    const ids = [];
+    const add = (v) => { v = String(v || ""); if (v.indexOf("id:") === 0) ids.push(v.slice(3)); };
+    (SET.banners || []).forEach((b) => add(b.img));
+    Object.keys(SET.catbanners || {}).forEach((k) => add((SET.catbanners[k] || {}).img));
+    const uniq = ids.filter((x, i) => ids.indexOf(x) === i && !IMGID[x]);
+    return Promise.all(uniq.map((id) => {
+      const ck = "mouna_img_" + id;
+      try { const c = localStorage.getItem(ck); if (c) { IMGID[id] = c; return null; } } catch (e) {}
+      return window.MounaAPI.img(id).then((r) => {
+        if (r && r.ok && r.data) { IMGID[id] = r.data; try { localStorage.setItem(ck, r.data); } catch (e) {} }
+      }).catch(() => {});
+    }));
+  }
+  function loadSettings() {
+    if (!(window.MounaAPI && window.MounaAPI.configured())) return Promise.resolve(SET);
+    return window.MounaAPI.settings().then((r) => {
+      if (r && r.ok) {
+        if (r.delivery) {
+          SET.freeOver = Number(r.delivery.freeOver) || 0;
+          SET.promise = String(r.delivery.promise || "");
+          if (SET.freeOver > 0) BRAND.freeDeliveryOver = SET.freeOver;
+        }
+        if (Array.isArray(r.banners)) SET.banners = r.banners.filter((b) => b && b.active !== false);
+        if (Array.isArray(r.groups)) SET.groups = r.groups;
+        if (r.catbanners && typeof r.catbanners === "object") SET.catbanners = r.catbanners;
+      }
+      return resolveBannerImgs();
+    }).then(() => { try { render(); } catch (e) {} return SET; }).catch(() => SET);
+  }
+  const homeBanners = () => (SET.banners || []).filter((b) => (b.place || "home") === "home");
+  const catBannerOf = (id) => (SET.banners || []).filter((b) => b.place === id)[0] || null;
+  const dealList = () => PRODUCTS.filter((p) => pct(p) > 0 || p.bogo || p.offer).sort((a, b) => pct(b) - pct(a));
+  const idNum = (p) => parseInt(String(p.id).replace(/\D/g, ""), 10) || 0;
+  const newest = () => [...PRODUCTS].sort((a, b) => idNum(b) - idNum(a));
+  const GROUP = (id) => (SET.groups || []).filter((g) => g.id === id)[0] || null;
+  const groupProducts = (g) => (g && Array.isArray(g.ids) ? g.ids.map((id) => P(id)).filter(Boolean) : []);
+  function maxPct(list) { return list.reduce((m, p) => Math.max(m, pct(p)), 0); }
+
+  function promiseStrip() {
+    if (!SET.promise) return "";
+    return `<div class="promise-strip">${ICON.truck}<span>${esc(SET.promise)}</span></div>`;
+  }
+  function dealsHTML() {
+    const list = dealList().slice(0, 10);
+    if (!list.length) return "";
+    return `<div class="sec-head"><div><h2>عروض اليوم</h2><div class="sub">خصومات و١+١ على منتجات مختارة</div></div><a href="#/category/offers">كل العروض</a></div>
+      <div class="rail">${list.map(card).join("")}</div>`;
+  }
+  function brandsHTML() {
+    const gs = (SET.groups || []).filter((g) => g && g.name && (!g.show || g.show === "brand"));
+    if (!gs.length) return "";
+    return `<div class="sec-head"><div><h2>براندات</h2><div class="sub">اختار البراند وشوف كل منتجاته</div></div><a href="#/categories">كل الأقسام</a></div>
+      <div class="brand-rail">${gs.map((g) => {
+        const ps = groupProducts(g), mp = maxPct(ps);
+        const logo = g.img ? `<div class="brand-logo"><img src="${settingImg({ img: g.img })}" alt="${esc(g.name)}"></div>` : `<div class="brand-logo">${esc(String(g.name).slice(0, 2))}</div>`;
+        return `<a class="brand-chip" href="#/group/${esc(g.id)}">${logo}<b>${esc(g.name)}</b>${mp ? `<small>خصم لحد ${ar(mp)}٪</small>` : ""}</a>`;
+      }).join("")}</div>`;
+  }
+  function newestHTML() {
+    const list = newest().slice(0, 8);
+    if (!list.length) return "";
+    return `<div class="sec-head"><div><h2>وصل حديثًا</h2><div class="sub">آخر اللي نزل عندنا</div></div><a href="#/categories">شوف الكل</a></div>
+      <div class="rail">${list.map(card).join("")}</div>`;
+  }
+  function catBannerHTML(id) {
+    const b = catBannerOf(id);
+    if (!b) return "";
+    return `<a class="catbanner" href="${esc(b.href || "#/")}" style="background-image:url('${settingImg(b)}')">
+      <div class="cb-in"><h3>${esc(b.title || "")}</h3>${b.sub ? `<small>${esc(b.sub)}</small>` : ""}${b.cta ? `<div class="cb-go">${esc(b.cta)}</div>` : ""}</div>
+    </a>`;
+  }
+
   /* ---------- router ---------- */
   function render() {
     const h = (location.hash || "#/").replace(/^#/, "");
@@ -1206,7 +1375,8 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     clearInterval(heroTimer);
     let i = 0;
     const go = (n) => {
-      i = n % HERO.length;
+      const cnt = el.children.length || 1;
+      i = n % cnt;
       const slide = el.children[i];
       if (slide) el.scrollTo({ left: el.scrollWidth - el.clientWidth - (slide.offsetLeft - el.offsetLeft) * 0 - 0, behavior: "smooth" });
       [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
@@ -1376,6 +1546,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
   });
 
   loadWallet();
+  loadSettings();
   if (window.MounaAPI && window.MounaAPI.configured()) {
     window.MounaAPI.products()
       .then(function (res) {
