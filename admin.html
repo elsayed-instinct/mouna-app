@@ -97,6 +97,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       <button class="tab" data-sec="products">المنتجات</button>
       <button class="tab" data-sec="prices">الأسعار</button>
       <button class="tab" data-sec="points">النقاط</button>
+      <button class="tab" data-sec="push">الإشعارات</button>
       <button class="tab" data-sec="banners">البنرات والعروض</button>
       <button class="tab" data-sec="settings">إعدادات الدفع</button>
       <button class="tab" data-sec="stock">المخزون</button>
@@ -198,6 +199,19 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         </div>
         <button class="btn wide" id="d-save">حفظ إعدادات التوصيل</button>
         <div class="hint" id="d-state" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section id="sec-push" hidden>
+      <div class="card">
+        <h3 style="margin-bottom:6px">إشعار للمشتركين</h3>
+        <p class="hint" style="margin:0 0 10px">يوصل لكل اللي فعّلوا الإشعارات. الصورة اختيارية (لينك صورة).</p>
+        <div class="field"><label>العنوان</label><input id="ps-title" placeholder="مثال: خصم ٢٠٪ على البقالة النهاردة"></div>
+        <div class="field"><label>النص</label><input id="ps-body" placeholder="مثال: لحد آخر اليوم على أكتر من ٤٠ منتج"></div>
+        <div class="field"><label>صورة (لينك — اختياري)</label><input id="ps-img" placeholder="https://…"></div>
+        <div class="field"><label>لينك يفتح عليه (اختياري)</label><input id="ps-url" value="./#/category/offers"></div>
+        <button class="btn wide" id="ps-send">ابعت للكل</button>
+        <div class="hint" id="ps-state" style="margin-top:8px"></div>
       </div>
     </section>
 
@@ -1078,6 +1092,24 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
     });
   });
 
+
+  /* ---------- إشعارات ---------- */
+  $("#ps-send").addEventListener("click", function () {
+    var btn = this;
+    var title = $("#ps-title").value.trim(), body = $("#ps-body").value.trim();
+    if (!title || !body) { msg('<div class="bad">العنوان والنص مطلوبين.</div>'); return; }
+    if (!confirm("هيبعت إشعار لكل المشتركين. متأكد؟")) return;
+    btn.disabled = true; btn.textContent = "بيبعت…";
+    MounaAPI.pushSend(TOKEN, { title: title, body: body, image: $("#ps-img").value.trim(), url: $("#ps-url").value.trim() }).then(function (r) {
+      btn.disabled = false; btn.textContent = "ابعت للكل";
+      $("#ps-state").textContent = "اتبعت — " + (r && r.code ? ("كود " + r.code) : "اتأكد من OneSignal");
+      msg("الإشعار اتبعت ✓");
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "ابعت للكل";
+      msg('<div class="bad">الإرسال مش اتأكد. جرّب تاني.</div>');
+    });
+  });
+
   document.addEventListener("click", function (e) {
     var tk = e.target.closest("[data-tok]");
     if (!tk) return;
@@ -1119,6 +1151,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       $("#sec-points").hidden = sec !== "points";
       $("#sec-settings").hidden = sec !== "settings";
       $("#sec-banners").hidden = sec !== "banners";
+      $("#sec-push").hidden = sec !== "push";
       $("#sec-stock").hidden = sec !== "stock";
       $("#sec-couriers").hidden = sec !== "couriers";
       $("#sec-supply").hidden = sec !== "supply";
@@ -1130,6 +1163,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       else if (sec === "points") loadPointsTab();
       else if (sec === "settings") { loadWalletSettings(); loadDelivery(); }
       else if (sec === "banners") loadBanners();
+      else if (sec === "push") $("#ps-state").textContent = "";
       else loadProducts();
     });
   });
