@@ -612,6 +612,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     return window.MounaAPI.settings().then(function (r) {
       if (r && r.wallet) WALLET = r.wallet;
       if (!WALLET.ready && form.pay === "wallet") form.pay = "cod";
+      try { render(); } catch (e) {}
       return WALLET;
     }).catch(function () { return WALLET; });
   }
