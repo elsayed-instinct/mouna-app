@@ -368,6 +368,10 @@ body.has-freebar .toast{bottom:140px}
 <div id="app"></div>
 <nav id="tabbar" class="tabbar"></nav>
 <div id="toast" class="toast"></div>
+<div class="sheet-bg" id="sheet-bg" data-act="sheet-close"></div>
+<div class="sheet" id="sheet"></div>
+<div id="askaddr"></div>
+<div class="freebar hide" id="freebar"></div>
 <script src="config.js?v=3"></script>
 <script src="api.js?v=4"></script>
 <script>
@@ -857,7 +861,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       <header class="app-header">
         <div class="hd-row">
           <a class="brand" href="#/">${LOGO}</a>
-          <div class="hd-loc">${ICON.pin} ${BRAND.promise}</div>
+          <button class="addr-bar" data-act="addr">${ICON.pin} <span>توصيل إلى</span> <b>${esc((curAddr() && curAddr().label) || BRAND.promise)}</b></button>
           <a class="hd-cart" href="#/cart">${ICON.bag}<span class="hd-badge" data-badge style="display:${count() ? "grid" : "none"}">${ar(count())}</span></a>
         </div>
         <div class="search">${ICON.search}<input id="q" type="search" placeholder="دوّر على منتج أو قسم…" autocomplete="off"></div>
@@ -1042,8 +1046,16 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       <div class="form">
         <div class="field"><label for="f-name">الاسم بالكامل</label><input id="f-name" value="${form.name}" placeholder="مثال: محمد أحمد"></div>
         <div class="field"><label for="f-phone">رقم الموبايل</label><input id="f-phone" inputmode="tel" value="${form.phone}" placeholder="01xxxxxxxxx"></div>
-        <div class="field"><label for="f-addr">العنوان بالتفصيل</label><input id="f-addr" value="${form.addr}" placeholder="اسم الشارع، رقم العمارة، الدور"></div>
-        <div class="field"><label for="f-area">المنطقة</label><div class="sel-wrap"><select id="f-area">${AREAS.map((a) => `<option ${a === form.area ? "selected" : ""}>${a}</option>`).join("")}</select></div></div>
+        ${curAddr() ? `<div class="addr-row on" style="margin-bottom:13px">
+          <div class="ai">${ICON.pin}</div>
+          <div class="am"><b>${esc(curAddr().label || "عنوان")}</b><small>${esc(curAddr().addr || "")}${curAddr().area ? " — " + esc(curAddr().area) : ""}</small></div>
+          <button class="ab" data-act="addr">تغيير</button>
+        </div>` : ""}
+        <div ${curAddr() ? 'style="display:none"' : ""}>
+          <div class="field"><label for="f-addr">العنوان بالتفصيل</label><input id="f-addr" value="${form.addr}" placeholder="اسم الشارع، رقم العمارة، الدور"></div>
+          <div class="field"><label for="f-area">المنطقة</label><div class="sel-wrap"><select id="f-area">${AREAS.map((a) => `<option ${a === form.area ? "selected" : ""}>${a}</option>`).join("")}</select></div></div>
+          <div class="field"><label for="f-alabel">اسم العنوان (يتحفظ)</label><input id="f-alabel" value="بيت" placeholder="بيت / شغل"></div>
+        </div>
         <div class="field"><label for="f-note">ملاحظات (اختياري)</label><input id="f-note" value="${form.note || ""}" placeholder="مثال: العمارة اللي جنب الصيدلية"></div>
         <div class="field"><label>وقت التسليم</label>
           <div class="chips-row">${SLOTS.map((sl) => `<button class="chip ${sl === form.slot ? "on" : ""}" data-act="slot" data-id="${sl}">${sl}</button>`).join("")}</div>
@@ -1311,6 +1323,153 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     </a>`;
   }
 
+
+  /* ---------- دفتر العناوين ---------- */
+  let BOOK = { list: [], active: "" };
+  function loadBook() {
+    try { BOOK = JSON.parse(localStorage.getItem("mouna_book") || "null") || { list: [], active: "" }; } catch (e) { BOOK = { list: [], active: "" }; }
+    if (!Array.isArray(BOOK.list)) BOOK.list = [];
+    if (!BOOK.list.length) {
+      let legacy = "";
+      try { legacy = localStorage.getItem("mouna_addr") || localStorage.getItem("mouna_address") || ""; } catch (e) {}
+      if (legacy) { BOOK.list.push({ id: "a1", label: "بيت", addr: String(legacy), area: AREAS[0] }); BOOK.active = "a1"; saveBook(); }
+    }
+    if (!BOOK.active && BOOK.list.length) BOOK.active = BOOK.list[0].id;
+  }
+  function saveBook() { try { localStorage.setItem("mouna_book", JSON.stringify(BOOK)); } catch (e) {} }
+  const curAddr = () => BOOK.list.filter((a) => a.id === BOOK.active)[0] || BOOK.list[0] || null;
+  function upsertAddr(a) {
+    if (a.id) { const i = BOOK.list.findIndex((x) => x.id === a.id); if (i >= 0) BOOK.list[i] = Object.assign({}, BOOK.list[i], a); else BOOK.list.push(a); }
+    else { a.id = "a" + Date.now(); BOOK.list.push(a); }
+    BOOK.active = a.id;
+    saveBook();
+    return a;
+  }
+  function delAddr(id) {
+    BOOK.list = BOOK.list.filter((a) => a.id !== id);
+    if (BOOK.active === id) BOOK.active = (BOOK.list[0] || {}).id || "";
+    saveBook();
+  }
+  function distM(a, b) {
+    if (!a || !b || a.lat == null || b.lat == null) return null;
+    const R = 6371000, rad = (x) => (x * Math.PI) / 180;
+    const dLat = rad(b.lat - a.lat), dLon = rad(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  let SHEET = { mode: "list", editing: null };
+  function openSheet(mode) {
+    SHEET.mode = mode || "list";
+    paintSheet();
+    document.getElementById("sheet").classList.add("on");
+    document.getElementById("sheet-bg").classList.add("on");
+  }
+  function closeSheet() {
+    document.getElementById("sheet").classList.remove("on");
+    document.getElementById("sheet-bg").classList.remove("on");
+  }
+  function addrRow(a) {
+    const on = a.id === BOOK.active;
+    return `<div class="addr-row ${on ? "on" : ""}" data-act="pick" data-id="${esc(a.id)}">
+      <div class="ai">${ICON.pin}</div>
+      <div class="am"><b>${esc(a.label || "عنوان")}${on ? " ✓" : ""}</b><small>${esc(a.addr || "")}${a.area ? " — " + esc(a.area) : ""}</small></div>
+      <button class="ab" data-act="edit" data-id="${esc(a.id)}">تعديل</button>
+      <button class="ab del" data-act="deladdr" data-id="${esc(a.id)}">مسح</button>
+    </div>`;
+  }
+  function paintSheet() {
+    const el = document.getElementById("sheet");
+    if (!el) return;
+    if (SHEET.mode === "form") {
+      const a = SHEET.editing || {};
+      el.innerHTML = `
+        <div class="sheet-hd"><h2>${a.id ? "تعديل العنوان" : "عنوان جديد"}</h2><button class="sheet-x" data-act="sheet-close">✕</button></div>
+        <div class="field"><label>اسم العنوان</label>
+          <div class="chips-row" style="margin-bottom:8px">
+            ${["بيت", "شغل"].map((l) => `<button class="chip ${a.label === l ? "on" : ""}" data-act="alabel" data-id="${l}">${l}</button>`).join("")}
+            <button class="chip ${a.label && a.label !== "بيت" && a.label !== "شغل" ? "on" : ""}" data-act="alabel" data-id="__other">اسم تاني</button>
+          </div>
+          <input id="a-label" value="${esc(a.label || "بيت")}" placeholder="بيت / شغل / بيت ماما">
+        </div>
+        <div class="field"><label>العنوان بالتفصيل</label><input id="a-addr" value="${esc(a.addr || "")}" placeholder="اسم الشارع، رقم العمارة، الدور"></div>
+        <div class="field"><label>المنطقة</label><div class="sel-wrap"><select id="a-area">${AREAS.map((x) => `<option ${x === (a.area || AREAS[0]) ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+        <div class="chips-row" style="margin-bottom:10px">
+          <button class="chip" data-act="geo">${ICON.pin} حدد موقعي</button>
+          ${a.lat != null ? `<span class="chip on" style="pointer-events:none">الموقع متسجل ✓</span>` : ""}
+        </div>
+        <div class="hint" id="geo-st" style="margin-bottom:10px"></div>
+        <div class="cta-bar" style="position:static;padding:0;background:none;border:0;box-shadow:none;max-width:none">
+          <button class="btn" data-act="asave">حفظ العنوان</button>
+        </div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="sheet-hd"><h2>توصلك فين؟</h2><button class="sheet-x" data-act="sheet-close">✕</button></div>
+      ${BOOK.list.length ? BOOK.list.map(addrRow).join("") : `<div class="hint" style="margin-bottom:10px">مفيش عناوين محفوظة لسه — ضيف عنوانك الأول.</div>`}
+      <button class="btn ghost wide" data-act="addr-new" style="margin-bottom:8px">+ ضيف عنوان جديد</button>
+      <div class="hint">العنوان المحفوظ بيتفتح لوحده في المرة الجاية، وتقدر تغيّره في أي وقت.</div>`;
+  }
+  function reverseGeo(lat, lng) {
+    const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar&lat=" + lat + "&lon=" + lng;
+    return fetch(url, { headers: { Accept: "application/json" } }).then((r) => r.json()).then((j) => {
+      const a = (j && j.address) || {};
+      const parts = [a.road || a.pedestrian || a.neighbourhood, a.house_number, a.suburb || a.city_district].filter(Boolean);
+      return parts.join(" ") || (j && j.display_name) || "";
+    }).catch(() => "");
+  }
+  function geoNow() {
+    const st = document.getElementById("geo-st");
+    if (!navigator.geolocation) { if (st) st.textContent = "الجهاز مش بيدعم تحديد الموقع."; return; }
+    if (st) st.textContent = "بحدد موقعك…";
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      const lat = pos.coords.latitude, lng = pos.coords.longitude;
+      const a = SHEET.editing || {};
+      a.lat = lat; a.lng = lng;
+      const near = BOOK.list.map((x) => distM(x, a)).filter((d) => d != null)[0];
+      if (near != null && near < 300) { if (st) st.textContent = "إنت قريب من عنوان محفوظ عندك (" + Math.round(near) + " متر)."; }
+      reverseGeo(lat, lng).then(function (txt) {
+        const inp = document.getElementById("a-addr");
+        if (inp && txt && (!inp.value || inp.value.length < 6)) inp.value = txt;
+        if (st) st.textContent = "تم تحديد الموقع ✓ — كمّل اسم الشارع ورقم العمارة لو ناقص.";
+      });
+    }, function () {
+      if (st) st.textContent = "مقدرتش أجيب الموقع. اتأكد إن إذن الموقع مسموح للتطبيق.";
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  }
+  function askAddress() {
+    const a = curAddr();
+    if (!a) { openSheet("form"); return; }
+    const box = document.getElementById("askaddr");
+    if (!box) return;
+    box.innerHTML = `<div class="ask-addr" id="askbox">
+      <div>توصلك على <b>${esc(a.label || "عنوانك")}</b>؟ <span style="opacity:.75;font-weight:600">${esc(String(a.addr || "").slice(0, 40))}</span></div>
+      <div class="ar-row"><button class="yes" data-act="ask-yes">أيوه</button><button class="no" data-act="addr">عنوان تاني</button></div>
+    </div>`;
+    clearTimeout(window.__askT);
+    window.__askT = setTimeout(function () { box.innerHTML = ""; }, 9000);
+  }
+  function hideAsk() { const b = document.getElementById("askaddr"); if (b) b.innerHTML = ""; clearTimeout(window.__askT); }
+
+  /* ---------- شريط التوصيل المجاني ---------- */
+  function paintFreeBar() {
+    const el = document.getElementById("freebar");
+    if (!el) return;
+    const route = (location.hash || "#/").replace(/^#/, "");
+    const hide = route.indexOf("/checkout") === 0 || route.indexOf("/done") === 0 || route.indexOf("/product") === 0;
+    const thr = Number(BRAND.freeDeliveryOver) || 0;
+    const s = subtotal();
+    if (hide || !thr) { el.className = "freebar hide"; document.body.classList.remove("has-freebar"); return; }
+    const left = Math.max(0, thr - s);
+    const p = Math.min(100, (s / thr) * 100);
+    el.className = "freebar" + (left ? "" : " done");
+    el.innerHTML = `<div class="fb-bar"><i style="width:${p}%"></i></div>
+      <span class="fb-txt">${s <= 0
+        ? `التوصيل مجاني على الأوردرات من <b>${ar(thr)} ج.م</b>`
+        : (left ? `فاضل <b>${ar(left)} ج.م</b> والتوصيل يبقى مجاني` : `<b>توصيلك مجاني ✓</b> — عدّيت حد ${ar(thr)} ج.م`)}</span>`;
+    document.body.classList.add("has-freebar");
+  }
+
   /* ---------- router ---------- */
   function render() {
     const h = (location.hash || "#/").replace(/^#/, "");
@@ -1358,7 +1517,8 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       app.querySelector(".pdp-bar").style.display = "";
     }
     window.scrollTo(0, 0);
-    if (!parts.length) startHero();
+    paintFreeBar();
+    if (!parts.length) { startHero(); paintSheetIfOpen(); }
     if (parts[0] === "track") loadTrack(parts[1] || "");
     if (parts[0] === "checkout") {
       paintWelcome();
@@ -1368,6 +1528,10 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
 
   /* ---------- hero carousel ---------- */
   let heroTimer;
+  function paintSheetIfOpen() {
+    const el = document.getElementById("sheet");
+    if (el && el.classList.contains("on")) paintSheet();
+  }
   function startHero() {
     const el = document.getElementById("hero");
     const dots = document.getElementById("dots");
@@ -1427,6 +1591,44 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       toast("اتشال من السلة");
       return;
     }
+    if (act === "addr") { hideAsk(); openSheet("list"); return; }
+    if (act === "sheet-close") { closeSheet(); return; }
+    if (act === "addr-new") { SHEET.editing = null; SHEET.mode = "form"; paintSheet(); return; }
+    if (act === "edit") { SHEET.editing = BOOK.list.filter((a) => a.id === id)[0] || null; SHEET.mode = "form"; paintSheet(); return; }
+    if (act === "pick") {
+      BOOK.active = id; saveBook(); closeSheet();
+      const a = curAddr();
+      if (a) { form.addr = a.addr || ""; form.area = a.area || AREAS[0]; }
+      toast("التوصيل على " + ((a && a.label) || "العنوان") + " ✓");
+      render();
+      return;
+    }
+    if (act === "deladdr") {
+      if (!confirm("تمسح العنوان ده؟")) return;
+      delAddr(id); paintSheet(); render(); return;
+    }
+    if (act === "alabel") {
+      const inp = document.getElementById("a-label");
+      if (!inp) return;
+      inp.value = id === "__other" ? "" : id;
+      inp.focus();
+      return;
+    }
+    if (act === "geo") { geoNow(); return; }
+    if (act === "asave") {
+      const a = SHEET.editing || {};
+      const label = (document.getElementById("a-label").value || "بيت").trim();
+      const addr = digits((document.getElementById("a-addr").value || "").trim());
+      const area = document.getElementById("a-area").value;
+      if (addr.length < 6) { toast("اكتب اسم الشارع ورقم العمارة"); return; }
+      upsertAddr({ id: a.id, label: label, addr: addr, area: area, lat: a.lat, lng: a.lng });
+      SHEET.editing = null; SHEET.mode = "list"; paintSheet();
+      form.addr = addr; form.area = area;
+      toast("العنوان اتحفظ ✓");
+      render();
+      return;
+    }
+    if (act === "ask-yes") { hideAsk(); return; }
     if (act === "sort") {
       sortMode = id;
       render();
@@ -1465,13 +1667,14 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       const addr = document.getElementById("f-addr");
       form.name = digits(name.value.trim());
       form.phone = digits(phone.value.trim());
-      form.addr = digits(addr.value.trim());
-      form.area = document.getElementById("f-area").value;
+      const saved = curAddr();
+      if (saved) { form.addr = saved.addr || ""; form.area = saved.area || AREAS[0]; }
+      else { form.addr = digits(addr.value.trim()); form.area = document.getElementById("f-area").value; }
       let bad = false;
-      [name, phone, addr].forEach((f) => f.classList.remove("err"));
+      [name, phone, addr].forEach((f) => f && f.classList.remove("err"));
       if (!form.name) { name.classList.add("err"); bad = true; }
       if (!/^01[0-9]{9}$/.test(form.phone)) { phone.classList.add("err"); bad = true; }
-      if (form.addr.length < 6) { addr.classList.add("err"); bad = true; }
+      if (form.addr.length < 6) { if (addr) addr.classList.add("err"); bad = true; }
       const err = document.getElementById("form-err");
       if (bad) {
         err.innerHTML = `<div class="err-msg">كمّل البيانات الناقصة (رقم الموبايل ١١ رقم يبدأ بـ ٠١).</div>`;
@@ -1516,6 +1719,10 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
           subtotal: order.subtotal, delivery: order.delivery, note: order.note,
           items: lines, confirmed: confirmed, pay: order.pay, ref: order.ref
         };
+        const la = document.getElementById("f-alabel");
+        if (!saved) {
+          upsertAddr({ label: (la && la.value.trim()) || "بيت", addr: order.addr, area: order.area });
+        } else { BOOK.active = saved.id; saveBook(); }
         form.pay = "cod"; form.ref = ""; form.receiptId = "";
         cart = {};
         saveCart();
@@ -1547,6 +1754,8 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
 
   loadWallet();
   loadSettings();
+  loadBook();
+  setTimeout(function () { try { if (!BOOK.list.length) openSheet("form"); else askAddress(); } catch (e) {} }, 900);
   if (window.MounaAPI && window.MounaAPI.configured()) {
     window.MounaAPI.products()
       .then(function (res) {
