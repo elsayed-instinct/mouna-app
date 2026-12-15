@@ -97,6 +97,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       <button class="tab" data-sec="products">المنتجات</button>
       <button class="tab" data-sec="prices">الأسعار</button>
       <button class="tab" data-sec="points">النقاط</button>
+      <button class="tab" data-sec="banners">البنرات والعروض</button>
       <button class="tab" data-sec="settings">إعدادات الدفع</button>
       <button class="tab" data-sec="stock">المخزون</button>
       <button class="tab" data-sec="supply">التوريد</button>
@@ -187,6 +188,27 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         <button class="btn wide" id="w-save">حفظ إعدادات الدفع</button>
         <div class="hint" id="w-state" style="margin-top:8px"></div>
       </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:6px">التوصيل</h3>
+        <p class="hint" style="margin:0 0 10px">حد التوصيل المجاني ووعد الوقت اللي بيظهر فوق في المتجر.</p>
+        <div class="row">
+          <div class="field"><label>التوصيل مجاني من (ج.م)</label><input id="d-free" type="number" inputmode="numeric" min="0" placeholder="300"></div>
+          <div class="field"><label>وعد الوقت (نص قصير)</label><input id="d-promise" placeholder="التوصيل خلال ٣٠ دقيقة"></div>
+        </div>
+        <button class="btn wide" id="d-save">حفظ إعدادات التوصيل</button>
+        <div class="hint" id="d-state" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section id="sec-banners" hidden>
+      <div class="card">
+        <h3 style="margin-bottom:6px">بنرات العروض</h3>
+        <p class="hint" style="margin:0">كل بنر: صورة + عنوان + وجهة. «المكان» = أول شاشة، أو جوه قسم معيّن. لو مفيش ولا بنر في أول شاشة، المتجر بيعرض المنتجات اللي عليها خصم تلقائي.</p>
+      </div>
+      <div id="bn-list"></div>
+      <button class="btn ghost wide" id="bn-add" style="margin-bottom:12px">+ ضيف بنر</button>
+      <div class="sticky"><button class="btn" id="bn-save" style="flex:1">حفظ البنرات</button></div>
     </section>
 
     <section id="sec-stock" hidden>
@@ -756,6 +778,166 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
     });
   });
 
+
+  /* ---------- التوصيل ---------- */
+  var DCFG = { freeOver: 0, promise: "" };
+  function paintDelivery() {
+    $("#d-free").value = DCFG.freeOver || "";
+    $("#d-promise").value = DCFG.promise || "";
+    $("#d-state").textContent = DCFG.freeOver > 0
+      ? "الشريط هيقول للعميل: فاضل كذا والتوصيل مجاني لحد " + ar(DCFG.freeOver) + " ج.م."
+      : "مفيش حد توصيل مجاني متظبط دلوقتي.";
+  }
+  function loadDelivery() {
+    if (!MounaAPI.configured()) return;
+    MounaAPI.settings().then(function (r) {
+      if (r && r.delivery) { DCFG.freeOver = Number(r.delivery.freeOver) || 0; DCFG.promise = String(r.delivery.promise || ""); paintDelivery(); }
+      if (r) { BBANNERS = Array.isArray(r.banners) ? r.banners : []; BGROUPS = Array.isArray(r.groups) ? r.groups : []; }
+    }).catch(function () {});
+  }
+  $("#d-save").addEventListener("click", function () {
+    var btn = this;
+    btn.disabled = true; btn.textContent = "بيحفظ…";
+    var free = Number(String($("#d-free").value).replace(/[^\d.]/g, "")) || 0;
+    var pr = $("#d-promise").value.trim();
+    MounaAPI.saveConfig(TOKEN, { delivery_free_over: String(free), delivery_promise: pr }).then(function (r) {
+      btn.disabled = false; btn.textContent = "حفظ إعدادات التوصيل";
+      if (!r || r.ok === false) { msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>'); return; }
+      DCFG.freeOver = free; DCFG.promise = pr; paintDelivery();
+      msg("إعدادات التوصيل اتحفظت ✓");
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "حفظ إعدادات التوصيل";
+      msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>');
+    });
+  });
+
+  /* ---------- البنرات ---------- */
+  var BBANNERS = [], BGROUPS = [];
+  var PLACES = [["home", "أول شاشة (الرئيسية)"], ["pantry", "قسم: بقالة"], ["dairy", "قسم: ألبان وأجبان"], ["drinks", "قسم: مشروبات"], ["cleaning", "قسم: منظفات"], ["snacks", "قسم: سناكس"], ["offers", "قسم: العروض"]];
+  var LIBS = ["hero-basket.jpg", "hero-clean.jpg", "oil.jpg", "rice.jpg", "coffee.jpg", "tea.jpg", "milk.jpg", "cheese.jpg", "yogurt.jpg", "laundry.jpg", "water.jpg", "chips.jpg"];
+  function bnImg(v) {
+    v = String(v || "");
+    if (v.indexOf("lib:") === 0) return imgFor(v.slice(4));
+    if (v.indexOf("id:") === 0) return "";  // بيتحمّل من السيرفر وقت العرض في المتجر
+    return v;
+  }
+  function renderBanners() {
+    $("#bn-list").innerHTML = BBANNERS.map(function (b, i) {
+      var href = String(b.href || "");
+      var quick = [["#/category/offers", "كل العروض"]].concat((BGROUPS || []).map(function (g) { return ["#/group/" + g.id, "مجموعة: " + g.name]; }));
+      return '<div class="card" data-bi="' + i + '">' +
+        '<div class="phead"><h3>بنر ' + ar(i + 1) + '</h3><button class="del" data-bndel="' + i + '">حذف</button></div>' +
+        '<div class="field"><label>المكان</label><select data-b="place">' +
+          PLACES.map(function (p) { return '<option value="' + p[0] + '"' + ((b.place || "home") === p[0] ? " selected" : "") + '>' + p[1] + '</option>'; }).join("") +
+        '</select></div>' +
+        '<div class="field"><label>العنوان</label><input data-b="title" value="' + esc(b.title || "") + '" placeholder="مثال: خصم ٢٠٪ على البقالة"></div>' +
+        '<div class="row">' +
+          '<div class="field"><label>سطر صغير (اختياري)</label><input data-b="sub" value="' + esc(b.sub || "") + '" placeholder="عروض الأسبوع"></div>' +
+          '<div class="field"><label>نص الزرار (اختياري)</label><input data-b="cta" value="' + esc(b.cta || "") + '" placeholder="اطلب دلوقتي"></div>' +
+        '</div>' +
+        '<div class="field"><label>الصورة</label>' +
+          '<input data-b="img" value="' + esc(b.img || "") + '" placeholder="lib:hero-basket.jpg أو رابط صورة">' +
+          '<div class="row" style="margin-top:8px">' +
+            '<select data-b="lib"><option value="">اختار من المكتبة…</option>' + LIBS.map(function (k) { return '<option value="lib:' + k + '">' + k + '</option>'; }).join("") + '</select>' +
+            '<label class="btn ghost sm" style="text-align:center;cursor:pointer;flex:0 0 auto">ارفع صورة من الموبايل<input type="file" accept="image/*" data-b="file" style="display:none"></label>' +
+          '</div>' +
+          '<div class="bn-prev" data-prev="' + i + '" style="margin-top:8px">' + (b.img && String(b.img).indexOf("id:") !== 0 ? '<img src="' + esc(bnImg(b.img)) + '" style="width:100%;max-height:130px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">' : (String(b.img || "").indexOf("id:") === 0 ? '<div class="hint">صورة مرفوعة ✓ (' + esc(String(b.img).slice(3)) + ')</div>' : "")) + '</div>' +
+        '</div>' +
+        '<div class="field"><label>الوجهة (رابط جوه التطبيق)</label><input data-b="href" value="' + esc(href) + '" placeholder="#/product/p123 أو #/category/pantry">' +
+          '<select data-b="hrefpick" style="margin-top:8px"><option value="">اختار وجهة سريعة…</option>' + quick.map(function (q) { return '<option value="' + esc(q[0]) + '">' + esc(q[1]) + '</option>'; }).join("") + '</select></div>' +
+        '<div class="hint">لينك منتج: من تاب المنتجات، أو #/product/ ومعاه كود المنتج.</div>' +
+        '</div>';
+    }).join("") || '<div class="empty">مفيش بنرات لسه — اضغط «ضيف بنر».</div>';
+  }
+  function collectBanners() {
+    var out = BBANNERS.slice();
+    document.querySelectorAll("#bn-list .card").forEach(function (c) {
+      var i = +c.dataset.bi;
+      var g = function (f) { return c.querySelector('[data-b="' + f + '"]'); };
+      out[i] = {
+        id: (out[i] && out[i].id) || "b" + Date.now() + i,
+        place: g("place").value,
+        title: g("title").value.trim(),
+        sub: g("sub").value.trim(),
+        cta: g("cta").value.trim(),
+        img: g("img").value.trim(),
+        href: g("href").value.trim(),
+        active: true
+      };
+    });
+    return out;
+  }
+  function loadBanners() {
+    if (!MounaAPI.configured()) { renderBanners(); return; }
+    MounaAPI.settings().then(function (r) {
+      if (r) { BBANNERS = Array.isArray(r.banners) ? r.banners : []; BGROUPS = Array.isArray(r.groups) ? r.groups : []; }
+      renderBanners();
+    }).catch(function () { $("#bn-list").innerHTML = '<div class="bad">مش قادر أقرا البنرات من الشيت.</div>'; });
+  }
+  $("#bn-add").addEventListener("click", function () {
+    BBANNERS = collectBanners();
+    BBANNERS.push({ id: "b" + Date.now(), place: "home", title: "", sub: "", cta: "اطلب دلوقتي", img: "lib:hero-basket.jpg", href: "#/category/offers", active: true });
+    renderBanners();
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target.closest("[data-b]");
+    if (!el) return;
+    var f = el.dataset.b;
+    var card = el.closest("[data-bi]");
+    if (f === "lib" && el.value) { var t = card.querySelector('[data-b="img"]'); t.value = el.value; BBANNERS = collectBanners(); renderBanners(); return; }
+    if (f === "hrefpick" && el.value) { var h = card.querySelector('[data-b="href"]'); h.value = el.value; return; }
+    if (f === "file" && el.files && el.files[0]) {
+      var file = el.files[0];
+      var imgEl = card.querySelector('[data-b="img"]');
+      var prev = card.querySelector("[data-prev]");
+      var rd = new FileReader();
+      rd.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var w = 900, h2 = Math.round((im.height / im.width) * 900);
+          if (h2 > 520) { h2 = 520; w = Math.round((im.width / im.height) * 520); }
+          var cv = document.createElement("canvas"); cv.width = w; cv.height = h2;
+          cv.getContext("2d").drawImage(im, 0, 0, w, h2);
+          var data = cv.toDataURL("image/jpeg", 0.78);
+          prev.innerHTML = '<div class="hint">بيرفع الصورة…</div>';
+          var id = "bn" + Date.now();
+          MounaAPI.bannerImg(TOKEN, id, data).then(function (r) {
+            if (!r || r.ok === false) { prev.innerHTML = '<div class="bad">الرفع مش اتأكد (' + esc((r && r.error) || "?") + '). جرّب صورة أصغر.</div>'; return; }
+            imgEl.value = "id:" + r.id;
+            prev.innerHTML = '<img src="' + data + '" style="width:100%;max-height:130px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"><div class="hint">اترفعت ✓ — متنساش تحفظ البنرات.</div>';
+          }).catch(function () { prev.innerHTML = '<div class="bad">الرفع مش اتأكد. جرّب تاني.</div>'; });
+        };
+        im.onerror = function () { prev.innerHTML = '<div class="bad">مش قادر أقرا الصورة.</div>'; };
+        im.src = String(rd.result);
+      };
+      rd.readAsDataURL(file);
+      return;
+    }
+  });
+  document.addEventListener("click", function (e) {
+    var d = e.target.closest("[data-bndel]");
+    if (!d) return;
+    var i = +d.dataset.bndel;
+    BBANNERS = collectBanners();
+    if (!confirm("تحذف البنر ده؟")) return;
+    BBANNERS.splice(i, 1);
+    renderBanners();
+  });
+  $("#bn-save").addEventListener("click", function () {
+    var btn = this;
+    var list = collectBanners().filter(function (b) { return b.title || b.img; });
+    btn.disabled = true; btn.textContent = "بيحفظ…";
+    MounaAPI.saveConfig(TOKEN, { banners: JSON.stringify(list) }).then(function (r) {
+      btn.disabled = false; btn.textContent = "حفظ البنرات";
+      if (!r || r.ok === false) { msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>'); return; }
+      BBANNERS = list; renderBanners();
+      msg("البنرات اتحفظت ✓ — ظهرت في المتجر.");
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "حفظ البنرات";
+      msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>');
+    });
+  });
+
   document.addEventListener("click", function (e) {
     var tk = e.target.closest("[data-tok]");
     if (!tk) return;
@@ -796,6 +978,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       $("#sec-prices").hidden = sec !== "prices";
       $("#sec-points").hidden = sec !== "points";
       $("#sec-settings").hidden = sec !== "settings";
+      $("#sec-banners").hidden = sec !== "banners";
       $("#sec-stock").hidden = sec !== "stock";
       $("#sec-couriers").hidden = sec !== "couriers";
       $("#sec-supply").hidden = sec !== "supply";
@@ -805,7 +988,8 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       else if (sec === "supply") loadSupply();
       else if (sec === "prices") { if (!PRODUCTS.length) loadProducts(); }
       else if (sec === "points") loadPointsTab();
-      else if (sec === "settings") loadWalletSettings();
+      else if (sec === "settings") { loadWalletSettings(); loadDelivery(); }
+      else if (sec === "banners") loadBanners();
       else loadProducts();
     });
   });
