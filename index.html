@@ -364,6 +364,29 @@ body.has-freebar .toast{bottom:140px}
 .ask-addr .ar-row button{flex:1;border:0;border-radius:11px;padding:9px;font-size:12.5px;font-weight:800}
 .ask-addr .yes{background:#fff;color:var(--green)}
 .ask-addr .no{background:rgba(255,255,255,.14);color:#fff}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.catcard{background:#fff;border:1px solid var(--line2);border-radius:16px;overflow:hidden;box-shadow:0 6px 16px rgba(18,33,28,.05);display:block}
+.cc-img{position:relative;aspect-ratio:1.35/1;background:#F7F1E6;overflow:hidden}
+.cc-img img{width:100%;height:100%;object-fit:cover}
+.cc-disc{position:absolute;top:7px;inset-inline-start:7px;background:var(--gold);color:#3B2C06;font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px}
+.catcard b{display:block;font-size:13px;padding:9px 11px 0}
+.catcard small{display:block;font-size:11px;color:var(--muted);font-weight:700;padding:2px 11px 10px}
+.track-card{margin:10px 16px 0;background:linear-gradient(160deg,#0E5C43,#0A4633);color:#fff;border-radius:18px;padding:13px 14px;box-shadow:0 10px 26px rgba(10,70,51,.22)}
+.tc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tc-top b{font-family:'El Messiri',sans-serif;font-size:14px;letter-spacing:.3px}
+.tc-st{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px}
+.tc-steps{display:flex;gap:5px;margin:11px 0 4px}
+.tc-steps i{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.22)}
+.tc-steps i.on{background:var(--gold)}
+.tc-lbls{display:flex;justify-content:space-between;font-size:9.5px;opacity:.72;font-weight:700}
+.tc-courier{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.12);border-radius:11px;padding:8px 10px;margin-top:9px;font-size:12px;font-weight:700}
+.tc-call{background:#fff;color:var(--green);font-weight:800;font-size:11.5px;padding:6px 13px;border-radius:99px}
+.tc-link{display:block;text-align:center;margin-top:9px;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:3px}
+.me-order{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.me-order .mo{flex:1;min-width:0}
+.me-order b{display:block;font-size:12.5px}
+.me-order small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.me-order .ms{font-size:10.5px;font-weight:800;color:var(--green);background:var(--mint);padding:4px 9px;border-radius:99px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -399,6 +422,9 @@ const CATEGORIES = [
   { id: "dairy", name: "ألبان وأجبان", short: "ألبان", img: "cheese.jpg" },
   { id: "drinks", name: "مشروبات", img: "water.jpg" },
   { id: "cleaning", name: "منظفات", img: "dish.jpg" },
+  { id: "care", name: "عناية شخصية", img: "dish.jpg" },
+  { id: "home", name: "أدوات منزلية", short: "أدوات", img: "laundry.jpg" },
+  { id: "kids", name: "أطفال", img: "milk.jpg" },
   { id: "snacks", name: "سناكس", img: "chips.jpg" }
 ];
 
@@ -841,11 +867,12 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     const top = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 6);
     return `
       ${(() => { try { return localStorage.getItem("mouna_ordered") ? "" : `<div class="welcome-strip"><b>٥٠ جنيه هدية على أول أوردر</b><small>من أوردر ٣٠٠ ج.م — مرة واحدة لكل رقم موبايل</small></div>`; } catch (e) { return ""; } })()}
+      ${trackCardHTML()}
       ${promiseStrip()}
       ${heroHTML()}
       ${dealsHTML()}
-      <div class="sec-head"><div><h2>الأقسام</h2></div><a href="#/categories">كل الأقسام</a></div>
-      ${catsHTML()}
+      <div class="sec-head"><div><h2>تسوّق حسب الفئة</h2></div><a href="#/categories">كل الأقسام</a></div>
+      ${catGridHTML()}
       ${brandsHTML()}
       ${newestHTML()}
       <div class="sec-head"><div><h2>١ + ١</h2><div class="sub">اشترى واحد وخد التانى ببلاش</div></div><a href="#/category/offers">كل العروض</a></div>
@@ -886,21 +913,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
 
   /* ---------- categories list ---------- */
   function viewCategories() {
-    return (
-      topbar("الأقسام") +
-      `<div class="grid" style="gap:12px">` +
-      CATEGORIES.filter((c) => !c.accent)
-        .map((c) => {
-          const n = PRODUCTS.filter((p) => p.cat === c.id).length;
-          return `<a class="card" href="#/category/${c.id}" style="padding:0">
-            <div class="card-media" style="aspect-ratio:1.15/1"><img src="${imgOf(c)}" alt="${c.name}"></div>
-            ${maxPct(PRODUCTS.filter((p) => p.cat === c.id)) ? `<span class="disc-badge">خصم لحد ${ar(maxPct(PRODUCTS.filter((p) => p.cat === c.id)))}٪</span>` : ""}
-            <div class="card-body"><h3 style="height:auto">${c.name}</h3><div class="card-sub">${ar(n)} منتج</div></div>
-          </a>`;
-        })
-        .join("") +
-      `</div><div style="height:16px"></div>`
-    );
+    return topbar("الأقسام") + catGridHTML() + `<div style="height:16px"></div>`;
   }
 
   /* ---------- category page ---------- */
@@ -1169,6 +1182,26 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         <div class="pts-hint">النقط بتتضاف بعد ما الأوردر يتسلّم، وبتتخصم لو الأوردر اترجع.</div>
       </div>`;
   }
+  function viewPointsAuto() {
+    const b = MY.points || { balance: 0 };
+    return `
+      ${topbar("نقاطي")}
+      <div class="pts-card">
+        <div class="pts-top"><div><div class="pts-lbl">رصيدك</div><div class="pts-bal">${ar(b.balance || 0)} <span>نقطة</span></div></div><div class="pts-val">${ar(Math.round(((b.balance || 0) / 100) * 2 * 100) / 100)} ج.م</div></div>
+        <div class="pts-hint">كل ١٠٠ نقطة = ٢ ج.م. النقاط بتتضاف لما الأوردر يتسلّم.</div>
+        ${b.soon ? `<div class="pts-hint" style="color:#7A5F0E">${ar(b.soon)} نقطة هتنتهي قريب (${esc(b.soonDate || "")}).</div>` : ""}
+      </div>
+      <div class="me-links">
+        <details><summary class="me-link">متابعة من تليفون تاني</summary>
+          <div style="padding:10px 4px">
+            <div class="field"><label>رقم الأوردر</label><input id="pno" placeholder="MN-…" autocomplete="off"></div>
+            <div class="field"><label>آخر ٤ أرقام من موبايلك</label><input id="pp4" inputmode="numeric" maxlength="4" placeholder="٤ أرقام" autocomplete="off"></div>
+            <button class="btn" data-act="points-go">اعرض النقاط</button>
+            <div id="ptsbox"></div>
+          </div>
+        </details>
+      </div>`;
+  }
   function viewPoints() {
     return `
       ${topbar("نقاطي")}
@@ -1196,6 +1229,23 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     }).catch(function () { box.innerHTML = '<div class="hint">مش قادر أجيب النقاط دلوقتي — جرّب تاني.</div>'; });
   }
 
+  function trackFromMine(no) {
+    const o = MY.orders.filter((x) => x.no === no)[0] || activeOrder() || MY.orders[0];
+    if (!o) return "";
+    const step = orderSteps(o);
+    const labels = ["اتأكد", "بيتجهز", "مع المندوب", "وصل"];
+    return `
+      <div class="order-card" style="text-align:right">
+        <div class="orow"><span>رقم الأوردر</span><b class="num">${esc(o.no)}</b></div>
+        <div class="orow"><span>الحالة</span><b>${esc(STATUS_AR[o.status] || o.status)}</b></div>
+        <div class="tc-steps" style="margin:10px 0 2px">${labels.map((_, i) => `<i class="${i < step ? "on" : ""}" style="background:${i < step ? "var(--green)" : "var(--line)"}"></i>`).join("")}</div>
+        <div class="tc-lbls" style="color:var(--muted);margin-bottom:10px">${labels.map((l) => `<span>${l}</span>`).join("")}</div>
+        ${o.courier ? `<div class="orow"><span>المندوب</span><b>${esc(o.courier)}</b></div>` : ""}
+        ${o.courierPhone ? `<div class="orow"><span>تليفونه</span><b><a href="tel:${esc(o.courierPhone)}" style="color:var(--green)">${esc(o.courierPhone)}</a></b></div>` : ""}
+        <div class="orow"><span>الإجمالي</span><b>${ar(o.total)} ج.م</b></div>
+        <div class="orow"><span>الأصناف</span><b style="font-weight:600;font-size:12px">${esc(o.itemsText)}</b></div>
+      </div>`;
+  }
   function viewTrack(no) {
     return `
       ${topbar("تتبع أوردرك")}
@@ -1243,21 +1293,28 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
   }
 
   function viewMe() {
+    const orders = MY.orders || [];
     return `
       ${topbar("حسابي")}
-      <div class="empty" style="padding:30px 30px 6px">
-        <div class="ic">${ICON.user}</div>
-        <h2>مرحبًا 👋</h2>
-        <p>تسجيل الدخول والعنوان المحفوظ وطلباتي هتكون هنا في النسخة الكاملة.</p>
+      <div style="padding:6px 16px 0">
+        <div class="pts-card" style="margin:10px 0">
+          <div class="pts-top"><div><div class="pts-lbl">نقاطي</div><div class="pts-bal">${ar((MY.points && MY.points.balance) || 0)} <span>نقطة</span></div></div>
+          <a class="pts-val" href="#/points">التفاصيل</a></div>
+        </div>
+        <div class="sec-head" style="padding:0;margin:14px 0 8px"><div><h2>طلباتي</h2></div></div>
+        ${orders.length ? orders.map((o) => `<a class="me-order" href="#/track/${esc(o.no)}">
+            <div class="mo"><b>${esc(o.no)}</b><small>${ar(o.total)} ج.م · ${esc(String(o.at).slice(0, 10))}</small></div>
+            <span class="ms">${esc(STATUS_AR[o.status] || o.status)}</span></a>`).join("")
+          : `<div class="hint" style="padding:0 2px 6px">لسه مفيش طلبات على الجهاز ده. أول أوردر تعمله هيظهر هنا مع حالة التوصيل.</div>`}
+        <div class="sec-head" style="padding:0;margin:14px 0 8px"><div><h2>عناويني</h2></div><a href="#" data-act="addr">إدارة</a></div>
+        ${BOOK.list.length ? BOOK.list.map((a) => `<div class="addr-row ${a.id === BOOK.active ? "on" : ""}"><div class="ai">${ICON.pin}</div><div class="am"><b>${esc(a.label || "عنوان")}</b><small>${esc(a.addr || "")}</small></div></div>`).join("") : `<div class="hint">مفيش عناوين محفوظة.</div>`}
       </div>
       <div class="me-links">
-        <a class="me-link" href="#/points">نقاطي</a>
-        <a class="me-link" href="#/track">تتبع أوردر</a>
+        <a class="me-link" href="#/track">تتبع أوردر برقمه</a>
         <a class="me-link" href="support.html">الدعم والمساعدة</a>
         <a class="me-link" href="privacy.html">سياسة الخصوصية</a>
       </div>`;
   }
-
 
   /* ---------- إعدادات المتجر: بنرات/توصيل/مجموعات ---------- */
   let SET = { freeOver: 0, promise: "", banners: [], groups: [], catbanners: {} };
@@ -1490,6 +1547,78 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     document.body.classList.add("has-freebar");
   }
 
+
+  /* ---------- حساب العميل على الجهاز (توكن لكل أوردر، مفيش بحث بالموبايل) ---------- */
+  let ME = { phone: "", name: "" };
+  let TOKS = [];
+  let MY = { orders: [], points: { balance: 0 }, at: 0 };
+  function loadMe() {
+    try { ME = JSON.parse(localStorage.getItem("mouna_me") || "{}") || {}; } catch (e) { ME = {}; }
+    try { TOKS = JSON.parse(localStorage.getItem("mouna_tokens") || "[]") || []; } catch (e) { TOKS = []; }
+    if (!Array.isArray(TOKS)) TOKS = [];
+  }
+  function saveMe() { try { localStorage.setItem("mouna_me", JSON.stringify(ME)); } catch (e) {} }
+  function saveToks() { try { localStorage.setItem("mouna_tokens", JSON.stringify(TOKS.slice(0, 20))); } catch (e) {} }
+  function randTok() {
+    const a = new Uint8Array(24);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    let s2 = "";
+    for (let i = 0; i < a.length; i++) s2 += ("0" + a[i].toString(16)).slice(-2);
+    return s2.slice(0, 40);
+  }
+  const tokList = () => TOKS.filter((t) => t && t.no && t.tok).map((t) => t.no + ":" + t.tok).join(",");
+  function loadMine() {
+    if (!tokList() || !(window.MounaAPI && window.MounaAPI.configured())) return Promise.resolve(MY);
+    return window.MounaAPI.my(tokList()).then((r) => {
+      if (r && r.ok) { MY.orders = r.orders || []; MY.points = r.points || MY.points; MY.at = Date.now(); }
+      return MY;
+    }).catch(() => MY);
+  }
+  const STATUS_AR = {
+    "جديد": "اتأكد", "تم التأكيد": "اتأكد", "بانتظار تأكيد التحويل": "مستني تأكيد التحويل",
+    "مجهز": "بيتجهز", "خرج": "مع المندوب — في الطريق إليك", "وصل": "قرب يوصلك",
+    "تم التسليم": "تم التسليم", "ملغي": "ملغي", "مرتجع": "مرتجع"
+  };
+  const LIVE_ST = ["جديد", "تم التأكيد", "بانتظار تأكيد التحويل", "مجهز", "خرج", "وصل"];
+  const activeOrder = () => MY.orders.filter((o) => LIVE_ST.indexOf(o.status) >= 0)[0] || null;
+  const orderSteps = (o) => {
+    const st = o.status;
+    if (st === "جديد" || st === "بانتظار تأكيد التحويل") return 1;
+    if (st === "تم التأكيد") return 1;
+    if (st === "مجهز") return 2;
+    if (st === "خرج") return 3;
+    if (st === "وصل" || st === "تم التسليم") return 4;
+    return 1;
+  };
+  function trackCardHTML() {
+    const o = activeOrder();
+    if (!o) return "";
+    const step = orderSteps(o);
+    const labels = ["اتأكد", "بيتجهز", "مع المندوب", "وصل"];
+    const showCourier = o.status === "خرج" || o.status === "وصل";
+    return `<div class="track-card">
+      <div class="tc-top"><b>أوردر ${esc(o.no)}</b><span class="tc-st">${esc(STATUS_AR[o.status] || o.status)}</span></div>
+      <div class="tc-steps">${labels.map((_, i) => `<i class="${i < step ? "on" : ""}"></i>`).join("")}</div>
+      <div class="tc-lbls">${labels.map((l) => `<span>${l}</span>`).join("")}</div>
+      ${showCourier && o.courier ? `<div class="tc-courier"><span>المندوب: <b>${esc(o.courier)}</b></span>${o.courierPhone ? `<a class="tc-call" href="tel:${esc(o.courierPhone)}">اتصل</a>` : ""}</div>` : ""}
+      <a class="tc-link" href="#/track/${esc(o.no)}">تفاصيل الأوردر</a>
+    </div>`;
+  }
+  function catGridHTML() {
+    const list = CATEGORIES.filter((c) => c.id !== "offers" && PRODUCTS.some((p) => p.cat === c.id));
+    const offs = PRODUCTS.filter((p) => oldOf(p) > 0);
+    const all = offs.length ? [{ id: "offers", name: "عروض", img: "hero-basket.jpg", accent: true }].concat(list) : list;
+    return `<div class="catgrid">${all.map((c) => {
+      const ps = c.id === "offers" ? offs : PRODUCTS.filter((p) => p.cat === c.id);
+      const custom = SET.catimgs && SET.catimgs[c.id];
+      const img = custom ? settingImg({ img: custom }) : (ps[0] ? imgOf(ps[0]) : imgOf(c));
+      const mp = maxPct(ps);
+      return `<a class="catcard" href="#/category/${c.id}">
+        <div class="cc-img"><img src="${img}" alt="${esc(c.name)}" loading="lazy">${mp ? `<span class="cc-disc">-${ar(mp)}٪</span>` : ""}</div>
+        <b>${esc(c.name)}</b><small>${ar(ps.length)} منتج</small></a>`;
+    }).join("")}</div>`;
+  }
+
   /* ---------- router ---------- */
   function render() {
     const h = (location.hash || "#/").replace(/^#/, "");
@@ -1521,7 +1650,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       html = viewTrack(parts[1] || "");
       noTabs = true;
     } else if (parts[0] === "points") {
-      html = viewPoints();
+      html = tokList() ? viewPointsAuto() : viewPoints();
       active = "me";
     } else if (parts[0] === "me") {
       html = viewMe();
@@ -1542,7 +1671,12 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     window.scrollTo(0, 0);
     paintFreeBar();
     if (!parts.length) { startHero(); paintSheetIfOpen(); }
-    if (parts[0] === "track") loadTrack(parts[1] || "");
+    if (parts[0] === "track") {
+      if (tokList()) {
+        const box = document.getElementById("trackbox");
+        if (box) { const h = trackFromMine(parts[1] || ""); if (h) box.innerHTML = h; }
+      } else loadTrack(parts[1] || "");
+    }
     if (parts[0] === "checkout") {
       paintWelcome();
       if (String(form.phone || "").length === 11) { checkWelcome(true).then(paintWelcome); }
@@ -1730,6 +1864,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         delivery: fee(),
         total: grandTotal(),
         welcome: welcomeAmt() ? "1" : "",
+        tok: (function () { const t = randTok(); window.__lastTok = t; return t; })(),
         pay: form.pay === "wallet" ? "wallet" : "cod",
         ref: form.pay === "wallet" ? form.ref : "",
         receipt: form.pay === "wallet" ? (form.receiptId || "") : "",
@@ -1750,6 +1885,8 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         cart = {};
         saveCart();
         try { localStorage.setItem("mouna_ordered", "1"); } catch (e) {}
+        ME.phone = order.phone; ME.name = order.name; saveMe();
+        if (window.__lastTok) { TOKS.unshift({ no: order.no, tok: window.__lastTok }); saveToks(); loadMine(); }
         location.hash = "#/done";
       };
       if (window.MounaAPI && window.MounaAPI.configured()) {
@@ -1778,6 +1915,13 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
   loadWallet();
   loadSettings();
   loadBook();
+  loadMe();
+  loadMine().then(function () { try { render(); } catch (e) {} });
+  setInterval(function () {
+    const r = (location.hash || "#/").replace(/^#/, "");
+    if (r.indexOf("/checkout") === 0 || r.indexOf("/done") === 0) return;
+    loadMine().then(function () { try { render(); } catch (e) {} });
+  }, 45000);
   setTimeout(function () { try { if (!BOOK.list.length) openSheet("form"); else askAddress(); } catch (e) {} }, 900);
   if (window.MounaAPI && window.MounaAPI.configured()) {
     window.MounaAPI.products()
