@@ -55,6 +55,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--green)}
 .st-خرج{background:#EFE7FB;color:#4B2A80}
 .st-تم٢{background:var(--mint);color:var(--green2)}
 .st-ملغي{background:#FBEAE4;color:var(--red)}
+.st-انتظار{background:#F8EFD6;color:#7A5F0E}
 .gate{max-width:380px;margin:10vh auto 0;padding:0 14px}
 .sticky{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(251,247,240,0),var(--cream) 45%);padding:12px 0 6px;display:flex;gap:10px}
 textarea{min-height:64px;resize:vertical}
@@ -460,9 +461,9 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
   $("#save").addEventListener("click", function () { saveAll("التعديلات اتحفظت"); });
 
   /* ---------- orders ---------- */
-  var STATUSES = ["جديد", "تم التأكيد", "خرج للتوصيل", "تم التسليم", "مرتجع", "ملغي"];
+  var STATUSES = ["جديد", "بانتظار تأكيد التحويل", "تم التأكيد", "خرج للتوصيل", "تم التسليم", "مرتجع", "ملغي"];
   function statusClass(s) {
-    return s === "جديد" ? "st-جديد" : s === "تم التأكيد" ? "st-تم" : s === "خرج للتوصيل" ? "st-خرج" : s === "تم التسليم" ? "st-تم٢" : "st-ملغي";
+    return s === "جديد" ? "st-جديد" : s === "بانتظار تأكيد التحويل" ? "st-انتظار" : s === "تم التأكيد" ? "st-تم" : s === "خرج للتوصيل" ? "st-خرج" : s === "تم التسليم" ? "st-تم٢" : "st-ملغي";
   }
   function renderOrders() {
     var onlyNew = $("#only-new").checked;
