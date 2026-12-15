@@ -96,6 +96,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       <button class="tab" data-sec="products">المنتجات</button>
       <button class="tab" data-sec="prices">الأسعار</button>
       <button class="tab" data-sec="points">النقاط</button>
+      <button class="tab" data-sec="settings">إعدادات الدفع</button>
       <button class="tab" data-sec="stock">المخزون</button>
       <button class="tab" data-sec="supply">التوريد</button>
       <button class="tab" data-sec="couriers">المناديب</button>
@@ -167,6 +168,26 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       <div id="bulk-preview"></div>
     </section>
 
+    <section id="sec-settings" hidden>
+      <div class="card">
+        <h3 style="margin-bottom:6px">الدفع بتحويل المحفظة</h3>
+        <p class="hint" style="margin:0 0 10px">الأرقام اللي بتظهر للعميل في صفحة الدفع. سيبها فاضية لو التحويل مش شغال.</p>
+        <div class="field" style="margin-bottom:10px">
+          <label class="hint" style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px"><input type="checkbox" id="w-on" style="width:auto;margin:0"> تشغيل التحويل بالمحفظة</label>
+        </div>
+        <div class="row">
+          <div class="field"><label>فودافون كاش</label><input id="w-vodafone" inputmode="numeric" placeholder="01xxxxxxxxx"></div>
+          <div class="field"><label>أورنج كاش</label><input id="w-orange" inputmode="numeric" placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>إنستاباي</label><input id="w-instapay" placeholder="رقم أو IPA"></div>
+          <div class="field"><label>اسم صاحب المحفظة</label><input id="w-name" placeholder="زي ما هو على المحفظة"></div>
+        </div>
+        <button class="btn wide" id="w-save">حفظ إعدادات الدفع</button>
+        <div class="hint" id="w-state" style="margin-top:8px"></div>
+      </div>
+    </section>
+
     <section id="sec-stock" hidden>
       <div class="qadd">
         <h3>اسكانر / بحث سريع</h3>
@@ -213,7 +234,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
 <datalist id="imglist"></datalist>
 <script src="config.js?v=3"></script>
 <script src="img.js"></script>
-<script src="api.js?v=3"></script>
+<script src="api.js?v=4"></script>
 <script>
 (function () {
   "use strict";
@@ -469,10 +490,19 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
         '<div class="ordrow"><span class="k">الأصناف</span><span class="v">' + esc(o.itemsText) + "</span></div>" +
         '<div class="ordrow"><span class="k">الإجمالي</span><span class="v">' + esc(o.total) + " ج.م (توصيل " + esc(o.delivery) + ")</span></div>" +
         (Number(o.discount) > 0 ? '<div class="ordrow"><span class="k">خصم هدية أول أوردر</span><span class="v" style="color:var(--green)">− ' + esc(o.discount) + " ج.م</span></div>" : "") +
+        '<div class="ordrow"><span class="k">طريقة الدفع</span><span class="v">' + (o.pay === "wallet"
+          ? 'تحويل محفظة' + (o.paid === "نعم" ? ' <span class="chip" style="background:var(--mint);color:var(--green2)">مدفوع ✓</span>'
+            : (o.paid === "لا" ? ' <span class="chip" style="background:#FBEAE4;color:var(--red)">مرفوض</span>'
+              : ' <span class="chip st-جديد">بانتظار التأكيد</span>'))
+          : "عند الاستلام") + "</span></div>" +
+        (o.pay === "wallet" && o.ref ? '<div class="ordrow"><span class="k">رقم المرجع</span><span class="v">' + esc(o.ref) + "</span></div>" : "") +
+        (o.pay === "wallet" && o.receipt ? '<div class="ordrow"><span class="k">الإيصال</span><span class="v"><button class="btn ghost sm" data-rcpt="' + esc(o.receipt) + '">عرض الإيصال</button></span></div><div id="rc-' + esc(o.receipt) + '"></div>' : "") +
         '<div class="ordrow"><span class="k">نقاط العميل</span><span class="v">' + ar(Number(o.pts) || 0) + " نقطة" + (Number(o.pts) >= 100 ? ' · تساوي ' + ar(Math.round(Number(o.pts) / 100 * 2)) + " ج.م" : "") + "</span></div>" +
         (o.note ? '<div class="ordrow"><span class="k">ملاحظات</span><span class="v">' + esc(o.note) + "</span></div>" : "") +
         (o.collected ? '<div class="ordrow"><span class="k">المحصّل</span><span class="v">' + esc(o.collected) + " ج.م" + (Number(o.collected) < Number(o.total) ? " — تحصيل ناقص " + esc(Math.round((o.total - o.collected) * 100) / 100) + " ج.م" : "") + "</span></div>" : "") +
         '<div class="actions">' +
+        (o.pay === "wallet" && o.paid !== "نعم" ? '<button class="btn" data-tok="' + esc(o.no) + '" data-ok="1">تأكيد التحويل ✓</button>' +
+          '<button class="btn ghost" data-tok="' + esc(o.no) + '" data-ok="0" style="color:#B4451F">رفض التحويل</button>' : "") +
         (o.status !== "تم التسليم" ? '<button class="btn" data-done="' + esc(o.no) + '">اتنفذ ✓</button>' : "") +
         '<a class="btn wa" href="' + wa + '" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">واتساب للعميل</a>' +
         '<a class="btn ghost" href="tel:' + esc(showPhone(o.phone)) + '" style="text-align:center;text-decoration:none">اتصل</a>' +
@@ -687,6 +717,74 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
     rd.readAsText(f, "utf-8");
   });
 
+  /* ---------- إعدادات الدفع ---------- */
+  var WCFG = { enabled: false, vodafone: "", orange: "", instapay: "", name: "" };
+  function paintWallet() {
+    $("#w-on").checked = !!WCFG.enabled;
+    $("#w-vodafone").value = WCFG.vodafone || "";
+    $("#w-orange").value = WCFG.orange || "";
+    $("#w-instapay").value = WCFG.instapay || "";
+    $("#w-name").value = WCFG.name || "";
+    var ready = WCFG.enabled && !!(WCFG.vodafone || WCFG.orange || WCFG.instapay);
+    $("#w-state").textContent = ready ? "التحويل ظاهر للعملاء في صفحة الدفع ✓"
+      : (WCFG.enabled ? "مفعّل بس مفيش أرقام — مش هيظهر للعميل." : "التحويل مقفول دلوقتي.");
+  }
+  function loadWalletSettings() {
+    if (!MounaAPI.configured()) return;
+    MounaAPI.settings().then(function (r) {
+      if (r && r.wallet) { WCFG = r.wallet; paintWallet(); }
+    }).catch(function () {});
+  }
+  $("#w-save").addEventListener("click", function () {
+    var btn = this;
+    btn.disabled = true; btn.textContent = "بيحفظ…";
+    var w = {
+      enabled: $("#w-on").checked,
+      vodafone: $("#w-vodafone").value.trim(),
+      orange: $("#w-orange").value.trim(),
+      instapay: $("#w-instapay").value.trim(),
+      name: $("#w-name").value.trim()
+    };
+    MounaAPI.saveSettings(TOKEN, w).then(function () {
+      WCFG = w; paintWallet();
+      msg("إعدادات الدفع اتحفظت ✓");
+      btn.disabled = false; btn.textContent = "حفظ إعدادات الدفع";
+    }).catch(function () {
+      msg('<div class="bad">الحفظ مش اتأكد. جرّب تاني.</div>');
+      btn.disabled = false; btn.textContent = "حفظ إعدادات الدفع";
+    });
+  });
+
+  document.addEventListener("click", function (e) {
+    var tk = e.target.closest("[data-tok]");
+    if (!tk) return;
+    var no = tk.dataset.tok, ok = tk.dataset.ok === "1";
+    if (!ok && !window.confirm("رفض التحويل هيلغي الأوردر " + no + ". متأكد؟")) return;
+    tk.disabled = true;
+    MounaAPI.transfer(TOKEN, no, ok).then(function () {
+      msg(ok ? "التحويل اتأكد ✓ — " + no + " بقى مدفوع." : "التحويل اترفض — " + no + " اتلغى.");
+      loadOrders();
+    }).catch(function () { tk.disabled = false; msg('<div class="bad">مش اتأكد. جرّب تاني.</div>'); });
+  });
+
+  document.addEventListener("click", function (e) {
+    var rb = e.target.closest("[data-rcpt]");
+    if (!rb) return;
+    var id = rb.dataset.rcpt, box = document.getElementById("rc-" + id);
+    if (!box) return;
+    if (box.dataset.open === "1") { box.innerHTML = ""; box.dataset.open = "0"; rb.textContent = "عرض الإيصال"; return; }
+    rb.disabled = true; rb.textContent = "بيحمّل…";
+    MounaAPI.receipt(TOKEN, id).then(function (r) {
+      rb.disabled = false; rb.textContent = "اقفل الإيصال";
+      if (!r || !r.ok) { box.innerHTML = '<div class="hint">الإيصال مش موجود.</div>'; return; }
+      box.innerHTML = '<img src="' + r.data + '" alt="إيصال" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--line);margin-top:8px">';
+      box.dataset.open = "1";
+    }).catch(function () {
+      rb.disabled = false; rb.textContent = "عرض الإيصال";
+      box.innerHTML = '<div class="hint">مش قادر أجيب الإيصال.</div>';
+    });
+  });
+
   /* ---------- sections ---------- */
   document.querySelectorAll(".tab[data-sec]").forEach(function (t) {
     t.addEventListener("click", function () {
@@ -696,6 +794,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       $("#sec-products").hidden = sec !== "products";
       $("#sec-prices").hidden = sec !== "prices";
       $("#sec-points").hidden = sec !== "points";
+      $("#sec-settings").hidden = sec !== "settings";
       $("#sec-stock").hidden = sec !== "stock";
       $("#sec-couriers").hidden = sec !== "couriers";
       $("#sec-supply").hidden = sec !== "supply";
@@ -705,6 +804,7 @@ summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:700;padding:
       else if (sec === "supply") loadSupply();
       else if (sec === "prices") { if (!PRODUCTS.length) loadProducts(); }
       else if (sec === "points") loadPointsTab();
+      else if (sec === "settings") loadWalletSettings();
       else loadProducts();
     });
   });
