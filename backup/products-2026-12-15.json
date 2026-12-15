@@ -1,0 +1,298 @@
+{
+ "note": "نسخة احتياطية من منتجات متجر الجمعية هوم قبل إدخال كتالوج 100 صنف",
+ "taken_at": "2026-12-15",
+ "source": "Google Sheet via Apps Script (action=products)",
+ "count": 14,
+ "products": [
+  {
+   "id": "p1797174554939",
+   "name": "عسل نحل بلدي",
+   "weight": "٥٠٠ جم",
+   "cat": "pantry",
+   "img": "oil.jpg",
+   "price": 180,
+   "was": 0,
+   "bogo": false,
+   "tag": "",
+   "rating": 4.6,
+   "reviews": 0,
+   "desc": [],
+   "stock": 20,
+   "barcode": "",
+   "offer": "٢+١"
+  },
+  {
+   "id": "oil",
+   "name": "زيت دوار الشمس",
+   "weight": "١.٥ لتر",
+   "cat": "pantry",
+   "img": "oil.jpg",
+   "price": 149,
+   "was": 185,
+   "bogo": true,
+   "tag": "الأكثر مبيعًا",
+   "rating": 4.8,
+   "reviews": 412,
+   "desc": [
+    "زيت دوار الشمس المكرر، مناسب للقلي والطهي اليومي.",
+    "عبوة ١.٥ لتر بغطاء محكم يحافظ على النكهة.",
+    "خالي من الكوليسترول."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": "٣ بسعر ٢"
+  },
+  {
+   "id": "rice",
+   "name": "أرز مصري فاخر",
+   "weight": "١ كجم",
+   "cat": "pantry",
+   "img": "rice.jpg",
+   "price": 49,
+   "was": 62,
+   "bogo": false,
+   "tag": "",
+   "rating": 4.7,
+   "reviews": 286,
+   "desc": [
+    "أرز مصري حبة قصيرة، منقّى ومضروب.",
+    "بيطلع مفلفل ومش بيتلزق.",
+    "مناسب للكشري والمحشي والأرز المعمّر."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "sugar",
+   "name": "سكر أبيض ناعم",
+   "weight": "١ كجم",
+   "cat": "pantry",
+   "img": "sugar.jpg",
+   "price": 39,
+   "was": 48,
+   "bogo": false,
+   "tag": "",
+   "rating": 4.6,
+   "reviews": 173,
+   "desc": [
+    "سكر مكرر ناعم، سريع الذوبان.",
+    "عبوة محكمة الغلق.",
+    "١ كجم."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "pasta",
+   "name": "مكرونة إسباجتي",
+   "weight": "٤٠٠ جم",
+   "cat": "pantry",
+   "img": "pasta.jpg",
+   "price": 21,
+   "was": 28,
+   "bogo": false,
+   "tag": "",
+   "rating": 4.5,
+   "reviews": 98,
+   "desc": [
+    "سيمولينا ١٠٠٪.",
+    "بتستوي في ٨ دقايق ومن غير ما تلزق.",
+    "٤٠٠ جم."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "coffee",
+   "name": "قهوة سريعة التحضير",
+   "weight": "١٠٠ جم",
+   "cat": "drinks",
+   "img": "coffee.jpg",
+   "price": 129,
+   "was": 165,
+   "bogo": false,
+   "tag": "اختيار العملاء",
+   "rating": 4.9,
+   "reviews": 631,
+   "desc": [
+    "قهوة سريعة التحضير، تحميص متوسط.",
+    "بتدوب في الماء الساخن أو البارد.",
+    "برطمان زجاج ١٠٠ جم."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "tea",
+   "name": "شاي أكياس",
+   "weight": "١٠٠ فتلة",
+   "cat": "drinks",
+   "img": "tea.jpg",
+   "price": 119,
+   "was": 145,
+   "bogo": false,
+   "tag": "",
+   "rating": 4.7,
+   "reviews": 344,
+   "desc": [
+    "شاي أسود ناعم في أكياس.",
+    "١٠٠ فتلة، كل فتلة في كيس منفصل.",
+    "لون غامق وطعم ثابت."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "milk",
+   "name": "حليب مجفف كامل الدسم",
+   "weight": "٤٠٠ جم",
+   "cat": "dairy",
+   "img": "milk.jpg",
+   "price": 169,
+   "was": 210,
+   "bogo": false,
+   "tag": "",
+   "rating": 4.6,
+   "reviews": 205,
+   "desc": [
+    "حليب مجفف كامل الدسم، غني بفيتامين A و D.",
+    "بيتحل بسهولة في الماء.",
+    "علبة ٤٠٠ جم."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "cheese",
+   "name": "جبنة بيضاء",
+   "weight": "٥٠٠ جم",
+   "cat": "dairy",
+   "img": "cheese.jpg",
+   "price": 72,
+   "was": 95,
+   "bogo": false,
+   "tag": "طازة النهاردة",
+   "rating": 4.8,
+   "reviews": 512,
+   "desc": [
+    "جبنة بيضاء كريمية، ملوحة متوسطة.",
+    "مناسبة للفطار والسندوتشات.",
+    "علبة ٥٠٠ جم."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "yogurt",
+   "name": "زبادي طبيعي",
+   "weight": "٤ × ١٧٠ جم",
+   "cat": "dairy",
+   "img": "yogurt.jpg",
+   "price": 42,
+   "was": 55,
+   "bogo": true,
+   "tag": "",
+   "rating": 4.7,
+   "reviews": 267,
+   "desc": [
+    "زبادي طبيعي من غير سكر.",
+    "٤ أكواب × ١٧٠ جم.",
+    "يتحفظ في التلاجة."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "dish",
+   "name": "سائل غسيل الأطباق",
+   "weight": "١ لتر",
+   "cat": "cleaning",
+   "img": "dish.jpg",
+   "price": 55,
+   "was": 75,
+   "bogo": true,
+   "tag": "",
+   "rating": 4.6,
+   "reviews": 388,
+   "desc": [
+    "برغوة كتير ورايحة لطيفة.",
+    "بيشيل الدهون من غير ما يجفف الإيد.",
+    "١ لتر بمضخة."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "laundry",
+   "name": "مسحوق غسيل",
+   "weight": "٢.٥ كجم",
+   "cat": "cleaning",
+   "img": "laundry.jpg",
+   "price": 259,
+   "was": 320,
+   "bogo": false,
+   "tag": "",
+   "rating": 4.5,
+   "reviews": 219,
+   "desc": [
+    "مسحوق غسيل للغسالات الأوتوماتيك.",
+    "بيشتغل من ٣٠ درجة.",
+    "٢.٥ كجم."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "chips",
+   "name": "مقرمشات بطاطس",
+   "weight": "١٧٠ جم",
+   "cat": "snacks",
+   "img": "chips.jpg",
+   "price": 24,
+   "was": 35,
+   "bogo": true,
+   "tag": "",
+   "rating": 4.4,
+   "reviews": 741,
+   "desc": [
+    "شرائح بطاطس مقرمشة بملح البحر.",
+    "كيس ١٧٠ جم.",
+    "مثالية مع السندوتشات."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  },
+  {
+   "id": "water",
+   "name": "مياه معدنية",
+   "weight": "٦ × ١.٥ لتر",
+   "cat": "drinks",
+   "img": "water.jpg",
+   "price": 36,
+   "was": 45,
+   "bogo": true,
+   "tag": "",
+   "rating": 4.8,
+   "reviews": 903,
+   "desc": [
+    "مياه معدنية طبيعية.",
+    "٦ زجاجات × ١.٥ لتر.",
+    "شرنك محكم."
+   ],
+   "stock": 20,
+   "barcode": "",
+   "offer": ""
+  }
+ ]
+}
