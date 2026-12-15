@@ -272,7 +272,7 @@ h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.2px}
 .wnote{margin-top:10px;font-size:12px;color:#7A5F0E;background:#F8EFD6;border:1px solid #EBD9A6;border-radius:10px;padding:8px 10px;line-height:1.6}
 .rcpt-prev img{max-width:130px;border-radius:10px;border:1px solid var(--line);margin-top:6px;display:block}
 .rcpt-st{font-size:12px;margin-top:6px;color:var(--green);font-weight:700}
-.file-inp{font-size:13px;padding:9px;background:#fff;border:1.5px dashed #CFE6D8;border-radius:11px;width:100%}
+.file-btn{display:block;text-align:center;padding:11px 12px;border:1.5px dashed #9FCBB4;border-radius:11px;background:#fff;color:var(--green);font-weight:800;font-size:13.5px;cursor:pointer}
 .pts-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
 .pts-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .pts-lbl{font-size:12px;color:var(--muted);font-weight:700}
@@ -628,7 +628,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       <div class="wstep" style="margin-top:8px"><b>٢</b><span>اكتب رقم العملية (المرجع) اللي هيظهرلك في رسالة التحويل.</span></div>
       <div class="wstep"><b>٣</b><span>ارفع صورة الإيصال لو معاك — مش إجباري بس بيسرّع التأكيد.</span></div>
       <div class="field" style="margin:10px 0 8px"><label for="f-ref">رقم العملية / المرجع</label><input id="f-ref" inputmode="numeric" value="${esc(form.ref)}" placeholder="مثال: 512345678"></div>
-      <div class="field" style="margin:0"><label>صورة الإيصال (اختياري)</label><input id="f-receipt" type="file" accept="image/*" class="file-inp"><div class="rcpt-prev" id="rcpt-prev"></div><div class="rcpt-st" id="rcpt-st"></div></div>
+      <div class="field" style="margin:0"><label>صورة الإيصال (اختياري)</label><input id="f-receipt" type="file" accept="image/*" style="display:none"><label for="f-receipt" class="file-btn">📷 اختار صورة الإيصال من الموبايل</label><div class="rcpt-prev" id="rcpt-prev"></div><div class="rcpt-st" id="rcpt-st"></div></div>
       <div class="wnote">الأوردر هيتحفظ بحالة «بانتظار تأكيد التحويل»، ومش هيتحسب مدفوع غير لما نتأكد من التحويل.</div>
     </div>`;
   }
