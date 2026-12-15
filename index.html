@@ -8,6 +8,19 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <meta name="description" content="الجمعية هوم Algam3ya Home — بقالة البيت على بابك. توصيل لحد باب البيت في المحلة الكبرى ودفع عند الاستلام.">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(function (OneSignal) {
+    OneSignal.init({ appId: "2bc68965-c656-4382-866f-0e44d35b8451", serviceWorkerPath: "OneSignalSDKWorker.js", promptOptions: { slidedown: { enabled: false } } })
+      .then(function () {
+        try {
+          OneSignal.User.PushSubscription.addEventListener("change", function (e) { window.__osSub = (e && e.current && e.current.id) || ""; });
+          window.__osSub = (OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.id) || "";
+        } catch (e) {}
+      });
+  });
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="algam3ya-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1320,6 +1333,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         ${BOOK.list.length ? BOOK.list.map((a) => `<div class="addr-row ${a.id === BOOK.active ? "on" : ""}"><div class="ai">${ICON.pin}</div><div class="am"><b>${esc(a.label || "عنوان")}</b><small>${esc(a.addr || "")}</small></div></div>`).join("") : `<div class="hint">مفيش عناوين محفوظة.</div>`}
       </div>
       <div class="me-links">
+        <a class="me-link" href="#" data-act="enable-push">${window.__osSub ? "الإشعارات مفعّلة ✓" : "فعّل الإشعارات (عروض وحالة الطلب)"}</a>
         <a class="me-link" href="#/track">تتبع أوردر برقمه</a>
         <a class="me-link" href="support.html">الدعم والمساعدة</a>
         <a class="me-link" href="privacy.html">سياسة الخصوصية</a>
@@ -1756,6 +1770,19 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       toast("اتشال من السلة");
       return;
     }
+    if (act === "enable-push") {
+      try {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(function (OneSignal) {
+          OneSignal.Notifications.requestPermission().then(function (ok) {
+            try { window.__osSub = (OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.id) || ""; } catch (e) {}
+            toast(ok ? "الإشعارات اتفعّلت ✓" : "الإشعارات مقفولة — تقدر تفتحها من إعدادات المتصفح");
+            render();
+          });
+        });
+      } catch (e) { toast("الإشعارات مش متاحة هنا"); }
+      return;
+    }
     if (act === "addr") { hideAsk(); openSheet("list"); return; }
     if (act === "sheet-close") { closeSheet(); return; }
     if (act === "addr-new") { SHEET.editing = null; SHEET.mode = "form"; paintSheet(); return; }
@@ -1873,6 +1900,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         total: grandTotal(),
         welcome: welcomeAmt() ? "1" : "",
         tok: (function () { const t = randTok(); window.__lastTok = t; return t; })(),
+        push: window.__osSub || "",
         pay: form.pay === "wallet" ? "wallet" : "cod",
         ref: form.pay === "wallet" ? form.ref : "",
         receipt: form.pay === "wallet" ? (form.receiptId || "") : "",
