@@ -92,7 +92,7 @@ window.MounaAPI = (function () {
     orders: function (token) { return jsonp("orders", { token: token }); },
     waitForOrder: waitForOrder,
     submitOrder: function (order) { return post(Object.assign({ type: "order" }, order)); },
-    welcome: function (phone, subtotal) { return jsonp("welcome", { phone: phone || "", subtotal: String(subtotal || 0) }, 8000); },
+    welcome: function (tok, subtotal) { return jsonp("welcome", { tok: tok || "", subtotal: String(subtotal || 0) }, 8000); },
     points: function (no, p4) { return jsonp("points", { no: no || "", p4: p4 || "" }, 12000); },
     pointsList: function (token) { return jsonp("pointslist", { token: token }, 12000); },
     redeem: function (token, no, points) {
