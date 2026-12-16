@@ -652,7 +652,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
 (function () {
   "use strict";
 
-  const BUILD = "2026-12-15 22:47";
+  const BUILD = "2026-12-16 14:52";
   const app = document.getElementById("app");
   const tabbar = document.getElementById("tabbar");
   const toastEl = document.getElementById("toast");
@@ -741,11 +741,11 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     </div>`;
   }
   function checkWelcome(force) {
-    const ph = String(digits(form.phone || "")).slice(0, 11);
-    if (ph.length < 11 || subtotal() < 300) { WELCOME.eligible = false; return Promise.resolve(false); }
+    const dt = devTok();
+    if (subtotal() < 300) { WELCOME.eligible = false; return Promise.resolve(false); }
     if (WELCOME.checked && !force) return Promise.resolve(WELCOME.eligible);
     WELCOME.checked = true;
-    return window.MounaAPI.welcome(ph, subtotal()).then(function (r) {
+    return window.MounaAPI.welcome(dt, subtotal()).then(function (r) {
       WELCOME.eligible = !!(r && r.eligible);
       if (r && r.discount) WELCOME.discount = Number(r.discount) || 50;
       return WELCOME.eligible;
@@ -887,7 +887,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     const bogo = PRODUCTS.filter((p) => p.bogo);
     const top = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 6);
     return `
-      ${(() => { try { return localStorage.getItem("mouna_ordered") ? "" : `<div class="welcome-strip"><b>٥٠ جنيه هدية على أول أوردر</b><small>من أوردر ٣٠٠ ج.م — مرة واحدة لكل رقم موبايل</small></div>`; } catch (e) { return ""; } })()}
+      ${(() => { try { return localStorage.getItem("mouna_ordered") ? "" : `<div class="welcome-strip"><b>٥٠ جنيه هدية على أول أوردر</b><small>من أوردر ٣٠٠ ج.م — مرة واحدة لكل جهاز</small></div>`; } catch (e) { return ""; } })()}
       ${askBarHTML()}
       ${trackCardHTML()}
       ${promiseStrip()}
@@ -1591,6 +1591,15 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
     for (let i = 0; i < a.length; i++) s2 += ("0" + a[i].toString(16)).slice(-2);
     return s2.slice(0, 40);
   }
+  function devTok() {
+    let t = "";
+    try { t = localStorage.getItem("mouna_dev") || ""; } catch (e) { t = ""; }
+    if (!t || t.length < 20) {
+      t = randTok();
+      try { localStorage.setItem("mouna_dev", t); } catch (e) {}
+    }
+    return t;
+  }
   const tokList = () => TOKS.filter((t) => t && t.no && t.tok).map((t) => t.no + ":" + t.tok).join(",");
   function loadMine() {
     if (!tokList() || !(window.MounaAPI && window.MounaAPI.configured())) return Promise.resolve(MY);
@@ -1908,7 +1917,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
         delivery: fee(),
         total: grandTotal(),
         welcome: welcomeAmt() ? "1" : "",
-        tok: (function () { const t = randTok(); window.__lastTok = t; return t; })(),
+        tok: (function () { const t = devTok(); window.__lastTok = t; return t; })(),
         push: window.__osSub || "",
         pay: form.pay === "wallet" ? "wallet" : "cod",
         ref: form.pay === "wallet" ? form.ref : "",
@@ -1998,7 +2007,7 @@ const AREAS = ["المحلة الكبرى", "سمنود"];
       if (subtotal() >= 300) return "";
       return `<div class="welcome-ok" style="background:#F8EFD6;color:#7A5F0E;border-color:#EBD9A6">٥٠ جنيه هدية على أول أوردر<small>بتتفعّل لما الأوردر يوصل ${ar(300)} ج.م</small></div>`;
     }
-    return `<div class="welcome-ok">🎁 ٥٠ جنيه هدية أول أوردر اتخصمت<small>مرة واحدة لكل رقم موبايل — مش بتتجمع مع أي كود خصم تاني</small></div>`;
+    return `<div class="welcome-ok">🎁 ٥٠ جنيه هدية أول أوردر اتخصمت<small>مرة واحدة لكل جهاز — مش بتتجمع مع أي كود خصم تاني</small></div>`;
   }
   function paintWelcome() {
     const box = document.getElementById("welcome-box");
